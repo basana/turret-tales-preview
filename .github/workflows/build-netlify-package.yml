@@ -31,6 +31,13 @@ jobs:
         run: |
           rsync -a --ignore-existing --exclude='.git/' market-assets/ site/
           rsync -a --ignore-existing --exclude='.git/' recent-assets/ site/
+          # Keep source originals in their repositories, but omit these unreferenced
+          # high-resolution PNGs from the deployment package (verified against all
+          # HTML, CSS, JS, JSON and manifest files in the assembled site).
+          rm -f site/IMG_7579.png site/IMG_7580.png site/IMG_7581.png site/IMG_7582.png
+          rm -f site/IMG_7583.png site/IMG_7584.png site/IMG_7585.png site/IMG_7586.png
+          rm -f site/IMG_7587.png site/IMG_7593.png site/IMG_7594.png site/IMG_7595.png
+          rm -f 'site/KO_2screеn.png'
           rm -rf site/.git site/.github
           cd site
           zip -qr ../MAP-NAVI-Netlify-complete.zip .
