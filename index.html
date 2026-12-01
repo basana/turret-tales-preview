@@ -5096,7 +5096,7 @@ function xmasFloatingOpen(cat){
  if(cat==='ship'&&!getSavedSpot()&&!xmasGpsPos)xmasShowShipSetupDialog();
  let seen=false;try{seen=localStorage.getItem('xmasFloatingHintV1')==='1';}catch(e){}
  if(!seen){nav.classList.add('hint-bounce');const hint=nav.querySelector('.xmas-floating-hint');hint.hidden=false;setTimeout(()=>{nav.classList.remove('hint-bounce');hint.hidden=true;try{localStorage.setItem('xmasFloatingHintV1','1');}catch(e){}},1450);}
- if(cat==='explore'){const list=nav.querySelector('.xmas-town-list');let done=false;try{done=localStorage.getItem('xmasFloatingCarouselHintV1')==='1';}catch(e){}if(list&&!done){setTimeout(()=>{list.scrollBy({left:22,behavior:'smooth'});setTimeout(()=>list.scrollBy({left:-22,behavior:'smooth'}),450);try{localStorage.setItem('xmasFloatingCarouselHintV1','1');}catch(e){}},550);}}
+ // Removed delayed carousel auto-nudge; the user's horizontal swipe is authoritative.
 }
 function initXmasFloatingNav(){
  if(xmasListOnly)return;
@@ -5114,6 +5114,29 @@ function initXmasFloatingNav(){
   h.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();e.stopPropagation();const pct=Math.max(20,Math.min(97,(drag.height+drag.y-e.clientY)/drag.stage*100));nav.style.setProperty('--sheet-height',pct+'%');nav.style.setProperty('--sheet-side',Math.max(0,(97-pct)/97*7)+'px');nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);});
   const finish=()=>{if(!drag)return;const pct=parseFloat(nav.style.getPropertyValue('--sheet-height'))||54;drag=null;nav.classList.remove('is-dragging');if(pct<30){xmasFloatingCollapse();return;}nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);if(xmasMapObj)requestAnimationFrame(()=>xmasMapObj.invalidateSize());};
   h.addEventListener('pointerup',finish);h.addEventListener('pointercancel',finish);h.addEventListener('lostpointercapture',finish);
+  // Horizontal carousel gestures update the centered town on the map immediately.
+  if(towns){
+   let mapSyncFrame=0;
+   towns.addEventListener('scroll',()=>{
+    if(mapSyncFrame)return;
+    mapSyncFrame=requestAnimationFrame(()=>{
+     mapSyncFrame=0;
+     if(!nav.classList.contains('open')||nav.dataset.category!=='explore'||!xmasMapObj)return;
+     const cards=Array.from(towns.querySelectorAll('.xmas-town-card'));
+     if(!cards.length)return;
+     const listRect=towns.getBoundingClientRect(),center=listRect.left+listRect.width/2;
+     let active=null,best=Infinity;
+     cards.forEach(card=>{const r=card.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<best){best=d;active=card;}});
+     if(!active)return;
+     const key=active.dataset.xc,g=XMAS_GEO[key];
+     if(!key||!g||towns.dataset.mapFocus===key)return;
+     towns.dataset.mapFocus=key;
+     xmasMapObj.stop();
+     if(g.pins&&g.pins.length>1)xmasMapObj.fitBounds(L.latLngBounds(g.pins),{paddingTopLeft:[55,105],paddingBottomRight:[55,150],maxZoom:16,animate:false});
+     else xmasMapObj.setView(g.center,Math.min(17,(g.zoom||15)+1),{animate:false});
+    });
+   },{passive:true});
+  }
   updateXmasFloatingNavContent();
 }
 
