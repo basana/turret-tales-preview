@@ -1416,14 +1416,14 @@
 </style>
 <style>
 /* MAP NAVI floating navigation prototype */
-.xmas-floating-nav{position:absolute;z-index:1450;left:0;right:0;top:0;bottom:0;pointer-events:none;font-family:var(--sans)}
-.xmas-floating-shortcuts{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;pointer-events:auto}
+.xmas-floating-nav{position:fixed;z-index:1450;left:0;right:0;top:0;bottom:0;height:100dvh;box-sizing:border-box;pointer-events:none;font-family:var(--sans)}
+.xmas-floating-shortcuts{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:1fr 1fr;gap:9px;pointer-events:auto}
 .xmas-floating-shortcut{min-width:0;min-height:64px;display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #fff;border-radius:16px;background:rgba(250,245,232,.98);color:#542d28;box-shadow:0 4px 16px #23181255;text-align:left;cursor:pointer}
 .xfs-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#7A1026;color:#fff;font-size:18px}
 .xmas-floating-shortcut strong{display:block;font-size:14px;line-height:1.1}.xmas-floating-shortcut small{display:block;margin-top:3px;color:#735e50;font-size:11px;line-height:1.15}
-.xmas-floating-sheet{position:absolute;left:var(--sheet-side,0px);right:var(--sheet-side,0px);bottom:0;height:var(--sheet-height,54%);max-height:calc(100% - 10px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;border:1px solid #fff;border-radius:19px;background:rgba(250,245,232,.99);box-shadow:0 5px 24px #19110c66;transform:translateY(calc(100% + 18px));opacity:0;visibility:hidden;transition:transform .28s ease,opacity .22s ease,height .25s ease}
+.xmas-floating-sheet{position:absolute;left:var(--sheet-side,0px);right:var(--sheet-side,0px);bottom:env(safe-area-inset-bottom,0px);height:var(--sheet-height,54%);max-height:calc(100% - env(safe-area-inset-top,0px) - 8px);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;border:1px solid #fff;border-radius:19px;background:rgba(250,245,232,.99);box-shadow:0 5px 24px #19110c66;transform:translateY(calc(100% + 18px));opacity:0;visibility:hidden;transition:transform .28s ease,opacity .22s ease,height .18s ease;will-change:height,transform}
 .xmas-floating-nav.open .xmas-floating-sheet{transform:translateY(0);opacity:1;visibility:visible}.xmas-floating-nav.open .xmas-floating-shortcuts{visibility:hidden}
-.xmas-floating-nav.expanded .xmas-floating-sheet{height:var(--sheet-height,96%);max-height:calc(100% - 8px)}
+.xmas-floating-nav.expanded .xmas-floating-sheet{height:var(--sheet-height,96%);max-height:calc(100% - env(safe-area-inset-top,0px) - 8px)}
 .xmas-floating-nav.is-dragging .xmas-floating-sheet{transition:none!important;user-select:none;-webkit-user-select:none}
 .xmas-map-stage:not(.xmas-sheet-open) .leaflet-bottom.leaflet-left{bottom:70px}
 .xmas-map-stage.xmas-sheet-open .leaflet-bottom.leaflet-left{bottom:50%}
@@ -1437,7 +1437,7 @@
 .xmas-floating-tab{border:1px solid #bda889;border-radius:999px;background:#fffaf0;color:#684b3a;padding:7px 12px;font:700 12px var(--sans);cursor:pointer}
 .xmas-floating-tab.active{background:#7A1026;border-color:#7A1026;color:#fff}
 .xmas-floating-close{margin-left:auto;width:30px;height:30px;border:0;border-radius:50%;background:#eadfca;color:#563b31;font-size:20px;cursor:pointer}
-.xmas-floating-content{overflow:auto;overscroll-behavior:contain;padding:0 14px 14px;min-height:0;flex:1 1 auto}
+.xmas-floating-content{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));min-height:0;min-width:0;flex:1 1 0;-webkit-overflow-scrolling:touch}
  .xmas-floating-content .xmas-gps-panel{gap:5px;padding-top:0}
  .xmas-floating-content .xmas-gps-depart{margin:0 0 4px;flex-wrap:wrap;width:100%}
 .xmas-floating-content .xmas-ship-walk-time{margin-left:auto}
@@ -1450,7 +1450,7 @@
 .xmas-floating-content .xmas-gps-row>span{font-size:13px;line-height:1.25;font-weight:700}.xmas-floating-content .xmas-gps-row b{display:block;color:#7A1026;font-size:15px;white-space:nowrap}.xmas-floating-content .xmas-gps-row small{display:block;margin:2px 0 0;font-size:11px;white-space:nowrap}
 .xmas-floating-content .xmas-gps-depart,.xmas-floating-content .xmas-gps-time{flex:0 0 100%}
 .xmas-floating-content .xmas-gps-ship{border-color:#9c6a75;background:#fff7f6}
-.xmas-floating-content .xmas-town-list{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 8px;margin:8px 0 0;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.xmas-floating-content .xmas-town-list{display:flex;flex:0 0 auto;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;padding:2px 1px 12px;margin:8px 0 0;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0}
 .xmas-floating-content .xmas-town-list[hidden]{display:none!important}
 .xmas-map-stage #xmasNearestToast{writing-mode:horizontal-tb!important;text-orientation:mixed!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;transform:none!important;max-width:none;text-align:left}
 /* Nearest-place address belongs to the moving drawer, never floats above it. */
@@ -5110,9 +5110,9 @@ function initXmasFloatingNav(){
  nav.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>xmasFloatingOpen(b.dataset.category)));
  nav.querySelector('.xmas-floating-close').addEventListener('click',xmasFloatingCollapse);
  const h=nav.querySelector('.xmas-floating-handle');let drag=null;
-  h.addEventListener('pointerdown',e=>{if(!nav.classList.contains('open'))return;const sh=nav.querySelector('.xmas-floating-sheet');drag={y:e.clientY,height:sh.getBoundingClientRect().height,stage:Math.max(1,stage.clientHeight)};nav.classList.add('is-dragging');try{h.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();});
-  h.addEventListener('pointermove',e=>{if(!drag)return;const pct=Math.max(20,Math.min(97,(drag.height+drag.y-e.clientY)/drag.stage*100));nav.style.setProperty('--sheet-height',pct+'%');nav.style.setProperty('--sheet-side',Math.max(0,(97-pct)/97*7)+'px');nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);});
-  const finish=()=>{if(!drag)return;const pct=parseFloat(nav.style.getPropertyValue('--sheet-height'))||54;drag=null;nav.classList.remove('is-dragging');if(pct<30){xmasFloatingCollapse();return;}nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);setTimeout(()=>{if(xmasMapObj)xmasMapObj.invalidateSize();},280);};
+  h.addEventListener('pointerdown',e=>{if(!nav.classList.contains('open'))return;const sh=nav.querySelector('.xmas-floating-sheet');drag={y:e.clientY,height:sh.getBoundingClientRect().height,stage:Math.max(1,nav.clientHeight)};nav.classList.add('is-dragging');try{h.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();e.stopPropagation();});
+  h.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();e.stopPropagation();const pct=Math.max(20,Math.min(97,(drag.height+drag.y-e.clientY)/drag.stage*100));nav.style.setProperty('--sheet-height',pct+'%');nav.style.setProperty('--sheet-side',Math.max(0,(97-pct)/97*7)+'px');nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);});
+  const finish=()=>{if(!drag)return;const pct=parseFloat(nav.style.getPropertyValue('--sheet-height'))||54;drag=null;nav.classList.remove('is-dragging');if(pct<30){xmasFloatingCollapse();return;}nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);if(xmasMapObj)requestAnimationFrame(()=>xmasMapObj.invalidateSize());};
   h.addEventListener('pointerup',finish);h.addEventListener('pointercancel',finish);h.addEventListener('lostpointercapture',finish);
   updateXmasFloatingNavContent();
 }
