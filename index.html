@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<base href="https://turrettales.de/">
+<base href="https://basana.github.io/turret-tales-preview/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B5602E">
-<title>Rhine-Tour-Castles — Koblenz to Bingen</title>
-<link rel="manifest" href="https://basana.github.io/turret-tales-preview/manifest.json">
+<title>X-MAP+Card — Christmas Markets 2026</title>
+<link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="favicon.ico">
@@ -1522,10 +1522,6 @@ body.map-navi-active .map-panel { bottom:calc(env(safe-area-inset-bottom) + 146p
     <div class="splash-rays"></div>
     <img class="splash-watermark" src="emblem-stamp.png" alt="">
   </div>
-  <button type="button" class="mode-switch" id="modeSwitch" aria-label="Switch version: Classic or Christmas">
-    <span class="mode-switch-seg" data-m="std">Classic</span><span class="mode-switch-seg" data-m="xmas">Christmas</span>
-  </button>
-  <div class="mode-switch-hit" id="modeSwitchHit" role="button" tabindex="0" aria-label="Switch version: Classic or Christmas"></div>
   <div class="splash-lang">
     <span class="splash-lang-btn" data-lang="en" role="button" tabindex="0">EN</span>
     <span class="splash-lang-btn splash-lang-xmas" data-xh="de" role="button" tabindex="0">DE</span>
@@ -1887,28 +1883,10 @@ body.map-navi-active .map-panel { bottom:calc(env(safe-area-inset-bottom) + 146p
 <script src="https://cdnjs.cloudflare.com/ajax/libs/davidshimjs-qrcodejs/0.0.2/qrcode.min.js"></script>
 <script>
 // Режим: рождественская версия по умолчанию; стандартная — по ссылке ?mode=std
-const XMAS_MODE = (function () {
-  // Приоритет: ссылка (?mode=std или ?mode=xmas) > сохранённый выбор > рождественская по умолчанию
-  const q = new URLSearchParams(location.search).get('mode');
-  if (q === 'std') return false;
-  if (q === 'xmas') return true;
-  try { return localStorage.getItem('ttMode') !== 'std'; } catch (e) { return true; }
-})();
+const XMAS_MODE = true; // X-MAP+Card: isolated seasonal application. Classic cannot be re-enabled.
 document.body.classList.toggle('xmas-on', XMAS_MODE);
 if (XMAS_MODE) { const sImg = document.getElementById('splashImg'); if (sImg) sImg.src = 'xmas-splash.webp'; const sWm = document.querySelector('.splash-watermark'); if (sWm) sWm.src = 'emblem-stamp-red.png'; }
-// Переключатель версии: запоминаем выбор и перезагружаем страницу (без ?mode в адресе)
-(function () {
-  function toggleMode() {
-    try { localStorage.setItem('ttMode', XMAS_MODE ? 'std' : 'xmas'); } catch (e) {}
-    location.replace(location.pathname);
-  }
-  ['modeSwitch', 'modeSwitchHit'].forEach(function (id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', toggleMode);
-    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMode(); } });
-  });
-})();
+// Classic/Christmas switch intentionally absent in the seasonal build.
 const castles = [
   {
     // Входной экран (сразу после сплэша, с плитками-указателями). У него
@@ -3349,16 +3327,11 @@ function renderTabs() {
     tabsEl.appendChild(s);
   };
   if (XMAS_MODE) {
-    // Рождественская версия: Christmas → рождественские локации → карта рынков → основная карта → замки → остальное → контакты
+    // X-MAP+Card: preserve the existing Christmas navigation and practical main map.
     addTab(UI[lang].tabs[0], 'christmas', 'tab-xmas', currentView === 'guide', () => openXmasHome());
     addTab(xl.map, 'xmap', 'tab-xmas-light', currentView === 'christmas' && !xmasListOnly, () => xmasOpen(null));
-    addTab(XMAS_FOOD_TAB[xmasLang] || XMAS_FOOD_TAB.en, 'food', 'tab-xmas', currentView === 'food', () => switchView('food'));
-    addTab(XMAS_WINE_TAB[xmasLang] || XMAS_WINE_TAB.en, 'wine', 'tab-xmas', currentView === 'wine', () => switchView('wine'));
     addTab(UI[lang].tabs[6], 'map', '', currentView === 'map', () => switchView('map'));
-    addTab(UI[lang].tabs[2], 'castles', '', currentView === 'castles', () => switchView('castles'));
-    [3, 4, 5].forEach(i => addTab(UI[lang].tabs[i], tabKeys[i], '', currentView === tabKeys[i], () => switchView(tabKeys[i])));
     addTab(UI[lang].tabs[7], 'about', '', false, () => openInfoPopup('guideInfo'));
-    addTab(LINKS_TAB[lang] || LINKS_TAB.en, 'links', '', currentView === 'links', () => switchView('links'));
   } else {
     // Klassische Navigation: Map direkt nach Castles; Food & Drinks / Winemakers waren
     // bisher nur im Christmas-Modus erreichbar (Buta Cafe etc. unsichtbar in Classic!)
@@ -9131,6 +9104,6 @@ body.map-navi-active .mn-bottom-rail .mn-poi-advice{display:block!important;flex
 body.map-navi-active .mn-bottom-rail .mn-poi-hint{display:block!important;flex:0 0 auto!important;}
 body.map-navi-active .leaflet-marker-pane .poi-marker{visibility:visible!important;opacity:1!important;}
 </style>
-<script src="https://basana.github.io/turret-tales-experimental-preview/map-navi-full-panel.js?v=20261126-categories2"></script>
+<script src="./map-navi-full-panel.js?v=xmap-20261202"></script>
 </body>
 </html>
