@@ -3332,6 +3332,7 @@ function renderTabs() {
     addTab(UI[lang].tabs[0], 'christmas', 'tab-xmas', currentView === 'guide', () => openXmasHome());
     addTab(xl.map, 'xmap', 'tab-xmas-light', currentView === 'christmas' && !xmasListOnly, () => xmasOpen(null));
     addTab(UI[lang].tabs[6], 'map', '', currentView === 'map', () => switchView('map'));
+    addTab(({de:'Postkarten',ru:'Открытки',fr:'Cartes postales',nl:'Ansichtkaarten',zh:'明信片',he:'גלויות'}[lang] || 'Postcards'), 'postcards', 'tab-xmas-light', false, () => { window.location.href = './postcards.html'; });
     addTab(UI[lang].tabs[7], 'about', '', false, () => openInfoPopup('guideInfo'));
   } else {
     // Klassische Navigation: Map direkt nach Castles; Food & Drinks / Winemakers waren
