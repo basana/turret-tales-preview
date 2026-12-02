@@ -1,6 +1,6 @@
-const CACHE = 'tt-gps-preview-v8';
-const CACHE_PREFIX = 'tt-gps-preview-';
-const ASSETS = ['./index.html', './manifest.json'];
+const CACHE = 'xmap-card-christmas-2026-v1';
+const CACHE_PREFIX = 'xmap-card-christmas-2026-';
+const ASSETS = ['./index.html', './manifest.json', './map-navi-full-panel.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
