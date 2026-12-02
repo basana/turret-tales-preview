@@ -1,0 +1,11 @@
+{
+  "version": "2026-12-02",
+  "currency": "EUR",
+  "items": [],
+  "sets": [],
+  "contact": {
+    "email": "allyearoundtour@gmail.com",
+    "whatsapp": "491772850207"
+  },
+  "notes": "Add only author-approved originals. Each item requires id,title,price,image,alt. Example item is documentation only, not a product: {id:'card-01',title:'...',price:3.5,image:'postcards/card-01.webp',alt:'...'}"
+}
