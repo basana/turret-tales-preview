@@ -5088,7 +5088,7 @@ function xmasUpdateReturnWarning(margin,depart,sp){
  modal.hidden=false;
 }
 function xmasGpsBtnHtml() {
-  const lock = isPremiumUnlocked() ? '' : ' <span class="xmas-lock">✦</span>';
+  const lock = ''; // GPS navigation is free in the seasonal build.
   return `<button class="xmas-gps-btn${xmasGpsWatch !== null ? ' active' : ''}" id="xmasGpsBtn">📍 ${xmasG('btn')}${lock}</button>`;
 }
 function xmasGpsTargets() {
@@ -5271,7 +5271,7 @@ function xmasStopGps() {
 function xmasSetGpsLabel(text, on) {
   const b = document.getElementById('xmasGpsBtn');
   if (!b) return;
-  const lock = isPremiumUnlocked() ? '' : ' <span class="xmas-lock">✦</span>';
+  const lock = ''; // GPS navigation is free in the seasonal build.
   b.classList.toggle('active', !!on || xmasGpsWatch !== null);
   b.innerHTML = `📍 ${text}${lock}`;
 }
