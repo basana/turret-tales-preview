@@ -5456,7 +5456,7 @@ function renderChristmas(townKey) {
   } else {
     const c = XMAS_CITY[xmasTown];
     const TX = T_(c.text);
-    const waXmasUrl = `https://wa.me/?text=${encodeURIComponent(TX.title + '\n' + TX.intro + '\n\nhttps://turret-tales.netlify.app/')}`;
+    const waXmasUrl = `https://wa.me/?text=${encodeURIComponent(TX.title + '\n' + TX.intro + '\n\n' + location.origin + location.pathname)}`;
     body = `<h2 class="xmas-title">${TX.title}</h2><div style="text-align:right;margin:-8px 0 8px"><a href="${waXmasUrl}" target="_blank" rel="noopener" class="btn-wa-share" style="display:inline-flex;width:40px;height:40px;text-decoration:none;font-size:18px;border-radius:50%">💬</a></div>` + mapHtml + `<p class="xmas-intro">${TX.intro}</p>` +
       TX.cards.filter(k => k.title !== 'Mia Gelateria').map((k, i) => `
         <div class="route-card xmas-card" id="xmasCard${i}">
