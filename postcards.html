@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#94481F"><title>Original Postcards — X-MAP+Card</title>
+<style>
+:root{--paper:#F6EEDD;--ink:#5A4327;--wine:#7A1026;--gold:#C9A05C}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+header,main,footer{max-width:1000px;margin:auto;padding:16px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gold)}
+h1{font:600 clamp(25px,4vw,36px)/1.1 Georgia,serif;margin:16px 0 6px}
+a{color:var(--wine)}button,.order{appearance:none;border:1px solid var(--wine);background:var(--wine);color:white;padding:11px 15px;border-radius:8px;cursor:pointer;text-decoration:none;font:600 14px/1.3 system-ui}
+button.secondary,.order.secondary{background:transparent;color:var(--wine)}
+.note{max-width:640px;margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px}
+article{border:1px solid var(--gold);border-radius:11px;overflow:hidden;background:#fff9ed}
+article img{width:100%;height:auto;max-height:300px;object-fit:contain;display:block;background:var(--paper);cursor:zoom-in}
+article .body{padding:14px}article h2{font:600 21px Georgia,serif;margin:0 0 6px}
+.price{font-weight:750}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#status{padding:14px;border:1px solid var(--gold);border-radius:8px}
+dialog{max-width:min(95vw,900px);max-height:93dvh;padding:14px;border:1px solid var(--gold);border-radius:10px;background:var(--paper)}
+dialog::backdrop{background:rgba(0,0,0,.8)}dialog img{max-width:100%;max-height:75dvh;width:auto;height:auto;object-fit:contain;display:block;margin:auto}
+dialog .close{margin:0 0 10px auto;display:block}footer{margin-top:32px;font-size:13px;border-top:1px solid var(--gold)}
+</style></head>
+<body><header><strong>X-MAP+Card · Christmas 2026</strong><a href="./index.html">← Christmas markets</a></header>
+<main><h1>Original Postcards · Mittelrhein</h1><p class="note">Author-made postcards by Anatoly Basin. Choose a postcard to ask about availability and ordering by WhatsApp or email. Please confirm the price, delivery and payment directly with the author before ordering.</p>
+<div id="status" role="status">Loading postcard catalog…</div><div class="grid" id="gallery" aria-live="polite"></div></main>
+<dialog id="zoom"><button class="close secondary" type="button" id="close" aria-label="Close preview">Close ×</button><img id="large" alt=""></dialog>
+<footer>© Anatoly Basin · Koblenz · <a href="mailto:allyearoundtour@gmail.com">Contact</a></footer>
+<script>
+'use strict';
+const status=document.getElementById('status'),gallery=document.getElementById('gallery'),zoom=document.getElementById('zoom'),large=document.getElementById('large');
+const fmt=new Intl.NumberFormat('en-DE',{style:'currency',currency:'EUR'});
+function el(tag,props,text){const n=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n}
+function show(image,alt){large.src=image;large.alt=alt;zoom.showModal()}
+document.getElementById('close').addEventListener('click',()=>zoom.close());
+zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()});
+fetch('./postcards-data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json()}).then(data=>{
+const items=Array.isArray(data.items)?data.items:[],sets=Array.isArray(data.sets)?data.sets:[];
+const contact=data.contact||{},wa=String(contact.whatsapp||'').replace(/\D/g,''),email=String(contact.email||'');
+if(!items.length&&!sets.length){status.textContent='The original postcard collection is being prepared. For available designs, please contact the author.';const p=el('p');if(email){const link=el('a',{href:'mailto:'+email},'Ask about postcards by email');p.append(link)}status.append(p);return}
+status.hidden=true;
+for(const item of [...items,...sets]){
+ if(!item||!item.id||!item.title||typeof item.price!=='number'||!Number.isFinite(item.price)||item.price<0||!item.image)continue;
+ const card=el('article'),img=el('img',{src:item.image,alt:item.alt||item.title,loading:'lazy',decoding:'async'}),body=el('div',{class:'body'});
+ img.addEventListener('click',()=>show(item.image,item.alt||item.title));card.append(img);
+ const title=el('h2',null,item.title),price=el('p',{class:'price'},fmt.format(item.price)),actions=el('div',{class:'actions'});
+ const preview=el('button',{type:'button',class:'secondary'},'Enlarge');preview.addEventListener('click',()=>show(item.image,item.alt||item.title));actions.append(preview);
+ const msg='Hello, I would like to order '+item.title+' ('+item.id+'), listed at '+fmt.format(item.price)+'. Please confirm availability, delivery and payment.';
+ if(wa){actions.append(el('a',{class:'order',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener noreferrer'},'WhatsApp order'))}
+ if(email){actions.append(el('a',{class:'order secondary',href:'mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg)},'Email order'))}
+ body.append(title,price,actions);card.append(body);gallery.append(card);
+}
+if(!gallery.childElementCount){status.hidden=false;status.textContent='No complete postcard records have been published yet.'}
+}).catch(()=>{status.textContent='Postcards are temporarily unavailable. Contact the author directly by email.';status.append(el('a',{href:'mailto:allyearoundtour@gmail.com'},' Email the author'))});
+</script></body></html>
