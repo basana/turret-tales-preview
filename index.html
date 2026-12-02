@@ -1883,6 +1883,7 @@ body.map-navi-active .map-panel { bottom:calc(env(safe-area-inset-bottom) + 146p
 <script src="https://cdnjs.cloudflare.com/ajax/libs/davidshimjs-qrcodejs/0.0.2/qrcode.min.js"></script>
 <script>
 // Режим: рождественская версия по умолчанию; стандартная — по ссылке ?mode=std
+// The seasonal mode is unconditional; legacy Classic datasets remain dormant until a tested extraction.
 const XMAS_MODE = true; // X-MAP+Card: isolated seasonal application. Classic cannot be re-enabled.
 document.body.classList.toggle('xmas-on', XMAS_MODE);
 if (XMAS_MODE) { const sImg = document.getElementById('splashImg'); if (sImg) sImg.src = 'xmas-splash.webp'; const sWm = document.querySelector('.splash-watermark'); if (sWm) sWm.src = 'emblem-stamp-red.png'; }
