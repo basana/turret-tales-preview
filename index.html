@@ -1489,6 +1489,15 @@
 .xmas-floating-nav.hint-bounce .xmas-floating-sheet{animation:xmasSheetNudge 1.35s ease-in-out 1}
 @keyframes xmasSheetNudge{0%,100%{transform:translateY(0)}35%{transform:translateY(-13px)}65%{transform:translateY(0)}}
 @media(max-width:380px){.xmas-floating-shortcut{padding:8px;gap:7px;min-height:54px}.xmas-floating-shortcut strong{font-size:13px}.xmas-floating-shortcut small{font-size:10px}.xmas-floating-content .xmas-gps-row{flex-basis:205px}}
+@keyframes xmasServicePulse {
+  0%,100% { box-shadow:0 0 0 2px var(--service-color); }
+  50% { box-shadow:0 0 0 10px transparent; }
+}
+#view-christmas .poi-toggle-btn.wc.active,
+#view-christmas .poi-marker.poi-wc { --service-color:#0a84ff; animation:xmasServicePulse 1.4s infinite; }
+#view-christmas .poi-toggle-btn.apotheke.active,
+#view-christmas .poi-marker.poi-apotheke { --service-color:#ff3b30; animation:xmasServicePulse 1.4s infinite; }
+
 </style>
 
 <style id="map-navi-viewport-balance-v1">
@@ -2567,7 +2576,67 @@ function _hidePoiToasts(mapObj) {
   const t = mapObj.getContainer().querySelector('.poi-info-toast');
   if (t) t.classList.remove('show');
 }
+function clearXmasServiceLine() {
+  const map = xmasMapObj;
+  if (!map) return;
+  clearTimeout(map._serviceFitTimer);
+  map._serviceFitTimer = null;
+  if (map._serviceLine) {
+    map.removeLayer(map._serviceLine);
+    map._serviceLine = null;
+  }
+}
+function updateXmasServiceTarget(shouldFit = false) {
+  const map = xmasMapObj;
+  if (!map) return;
+  if (!xmasGpsPos || (!xmasApoLayer && !xmasWcLayer)) {
+    clearXmasServiceLine();
+    return;
+  }
+  const isApo = !!xmasApoLayer;
+  const data = isApo ? POI_APOTHEKEN : POI_TOILETTEN;
+  const color = isApo ? '#ff3b30' : '#0a84ff';
+  const user = [xmasGpsPos.lat, xmasGpsPos.lng];
+  let nearest = null, minD = Infinity;
+  data.forEach(p => {
+    const d = distanceMeters(user[0], user[1], p.lat, p.lng);
+    if (Number.isFinite(d) && d < minD) { nearest = p; minD = d; }
+  });
+  if (!nearest) { clearXmasServiceLine(); return; }
+  const target = [nearest.lat, nearest.lng];
+  map._serviceNearest = nearest;
+  if (map._serviceLine) {
+    map._serviceLine.setLatLngs([user,target]);
+    map._serviceLine.setStyle({color});
+  } else {
+    map._serviceLine = L.polyline([user,target], {
+      color, weight:3, opacity:0.9, dashArray:'6 8', interactive:false
+    }).addTo(map);
+  }
+  if (!shouldFit) return;
+  clearTimeout(map._serviceFitTimer);
+  map._poiGpsZoomed = true;
+  map._xmasGpsFitDone = true;
+  xmasFloatingCollapse();
+  map._serviceFitTimer = setTimeout(() => {
+    map._serviceFitTimer = null;
+    if (map !== xmasMapObj || !xmasGpsPos) return;
+    if (!(isApo ? xmasApoLayer : xmasWcLayer) || !map._serviceLine) return;
+    map.invalidateSize();
+    const shortcuts = document.querySelector('.xmas-floating-shortcuts');
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const shortcutRect = shortcuts?.getBoundingClientRect();
+    const bottom = Math.max(100, shortcutRect ? Math.ceil(mapRect.bottom - shortcutRect.top) + 35 : 135);
+    map._poiFocusActive = true;
+    map.fitBounds(map._serviceLine.getLatLngs(), {
+      paddingTopLeft:[36,105], paddingBottomRight:[65,bottom], maxZoom:17, animate:true
+    });
+    _hideGpsHint(map);
+    _showPoiToast(map,map._serviceNearest,isApo?'💊':'🚻');
+  },320);
+}
 function clearXmasPoiMode() {
+  clearXmasServiceLine();
   if (xmasMapObj) {
     if (xmasApoLayer) { xmasMapObj.removeLayer(xmasApoLayer); xmasApoLayer = null; }
     if (xmasWcLayer) { xmasMapObj.removeLayer(xmasWcLayer); xmasWcLayer = null; }
@@ -2593,7 +2662,8 @@ function toggleXmasPoiLayer(type) {
     else xmasWcLayer = layer;
     const btn = xmasMapObj.getContainer().querySelector(isApo ? '.poi-toggle-btn.apotheke' : '.poi-toggle-btn.wc');
     if (btn) btn.classList.add('active');
-    _zoomToNearestPoi(xmasMapObj, data, emoji);
+    if (xmasGpsPos) updateXmasServiceTarget(true);
+    else _showGpsHint(xmasMapObj);
     _startPoiEmergency();
   }
 
@@ -4773,7 +4843,13 @@ document.addEventListener('keydown',e=>{
 function xmasDrawMap(opts) {
   const el = document.getElementById('xmasMap');
   if (!el || typeof L === 'undefined') return;
-  if (xmasMapObj) { xmasMapObj.remove(); xmasMapObj = null; }
+  if (xmasMapObj) {
+    clearXmasServiceLine();
+    xmasMapObj.remove();
+    xmasMapObj = null;
+    xmasApoLayer = null;
+    xmasWcLayer = null;
+  }
   xmasMapObj = L.map(el, { scrollWheelZoom: false, zoomSnap: 0, zoomControl: false });
   // If GPS already has a fix, preserve the map view chosen by the visitor.
   // GPS may recenter only on its first fix, not every time a city/overview map is rebuilt.
@@ -4854,9 +4930,27 @@ function xmasDrawMap(opts) {
   follow.type = 'button'; follow.className = 'xmas-gps-follow'; follow.id = 'xmasGpsFollowBtn';
   follow.textContent = '↻ Follow'; follow.setAttribute('aria-label', 'Show my location and nearest market');
   xmasMapObj.getContainer().appendChild(follow);
-  follow.addEventListener('click', () => { if (!xmasGpsPos) return; xmasFocusUserAndNearest(); follow.classList.add('show'); });
+  follow.addEventListener('click', () => {
+    if (!xmasGpsPos) return;
+    if (xmasApoLayer || xmasWcLayer) updateXmasServiceTarget(true);
+    else xmasFocusUserAndNearest();
+    follow.classList.add('show');
+  });
   if (xmasGpsPos) follow.classList.add('show');
-  xmasMapObj.on('dragstart', () => { if (xmasGpsPos) follow.classList.add('show'); });
+  const serviceMap = xmasMapObj;
+  const cancelServiceFit = () => {
+    clearTimeout(serviceMap._serviceFitTimer);
+    serviceMap._serviceFitTimer = null;
+  };
+  serviceMap.on('dragstart', () => {
+    cancelServiceFit();
+    serviceMap._poiGpsZoomed = true;
+    serviceMap._poiFocusActive = false;
+    serviceMap._xmasGpsFitDone = true;
+    if (xmasGpsPos) follow.classList.add('show');
+  });
+  serviceMap.on('zoomstart', cancelServiceFit);
+  L.DomEvent.on(serviceMap.getContainer(), 'touchstart mousedown wheel', cancelServiceFit);
   // Do not auto-focus GPS when switching city maps or returning to the Rhine overview.
   // The visitor's explicit map selection owns the camera; Follow remains available on demand.
   setTimeout(() => xmasMapObj && xmasMapObj.invalidateSize(), 60);
@@ -5354,9 +5448,8 @@ function xmasStartGps() {
       else xmasDrawGpsLayers();
       // If POI mode was activated before the first GPS fix, focus it now.
       if (!xmasMapObj._xmasGpsFitDone && !xmasApoLayer && !xmasWcLayer) { xmasMapObj._xmasGpsFitDone = true; xmasFocusUserAndNearest(); }
-      if (!xmasMapObj._poiGpsZoomed && (xmasApoLayer || xmasWcLayer)) {
-        if (xmasApoLayer) _zoomToNearestPoi(xmasMapObj, POI_APOTHEKEN, '💊');
-        else if (xmasWcLayer) _zoomToNearestPoi(xmasMapObj, POI_TOILETTEN, '🚻');
+      if (xmasApoLayer || xmasWcLayer) {
+        updateXmasServiceTarget(!xmasMapObj._poiGpsZoomed);
       }
     }
     xmasUpdateGpsPanel();
@@ -5368,11 +5461,27 @@ function xmasStartGps() {
     xmasSetGpsLabel(xmasG('err'));
     if (xmasGpsWatch !== null) navigator.geolocation.clearWatch(xmasGpsWatch);
     xmasGpsWatch = null;
+    xmasGpsPos = null;
+    clearXmasServiceLine();
+    if (xmasMapObj) {
+      xmasMapObj._poiGpsZoomed = false;
+      if (xmasGpsMarker) { xmasMapObj.removeLayer(xmasGpsMarker); xmasGpsMarker = null; }
+      if (xmasApoLayer || xmasWcLayer) {
+        _hidePoiToasts(xmasMapObj);
+        _showGpsHint(xmasMapObj);
+      }
+    }
+    setXmasGpsTargetMarker(null);
     try { localStorage.setItem('rhineGuideGpsActive', 'false'); } catch(e){}
   }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
   try { localStorage.setItem('rhineGuideGpsActive', 'true'); } catch(e){}
 }
 function xmasStopGps() {
+  clearXmasServiceLine();
+  if (xmasMapObj) {
+    xmasMapObj._poiGpsZoomed = false;
+    _hidePoiToasts(xmasMapObj);
+  }
   if (xmasGpsWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(xmasGpsWatch);
   xmasGpsWatch = null; xmasGpsPos = null;
   try { localStorage.setItem('rhineGuideGpsActive', 'false'); } catch(e){}
@@ -7711,17 +7820,14 @@ function refreshChristmasViewForLanguage() {
   const hadApo = !!xmasApoLayer, hadWc = !!xmasWcLayer;
   const scrollBox = document.querySelector('.content');
   const scrollTop = scrollBox ? scrollBox.scrollTop : 0;
+  clearXmasServiceLine();
   renderChristmas();
   if (xmasMapObj && (hadApo || hadWc)) {
     xmasApoLayer = null; xmasWcLayer = null;
-    if (hadApo) {
-      toggleXmasPoiLayer('apotheke');
-      xmasMapObj.getContainer().querySelector('.poi-toggle-btn.apotheke')?.classList.add('active');
-    }
-    if (hadWc) {
-      toggleXmasPoiLayer('wc');
-      xmasMapObj.getContainer().querySelector('.poi-toggle-btn.wc')?.classList.add('active');
-    }
+    if (hadApo) toggleXmasPoiLayer('apotheke');
+    else if (hadWc) toggleXmasPoiLayer('wc');
+    clearTimeout(xmasMapObj._serviceFitTimer);
+    xmasMapObj._serviceFitTimer = null;
   }
   if (mapState && xmasMapObj) {
     xmasMapObj.setView(mapState.center, mapState.zoom, { animate: false });
@@ -7735,6 +7841,7 @@ function refreshChristmasViewForLanguage() {
       setXmasGpsTargetMarker(mapState.gpsFocusTarget.ll, '', mapState.gpsFocusTarget.number);
     }
   }
+  if (xmasMapObj && (xmasApoLayer || xmasWcLayer)) updateXmasServiceTarget(false);
   if (scrollBox) scrollBox.scrollTop = scrollTop;
 }
 
