@@ -37,12 +37,11 @@ const items=Array.isArray(data.items)?data.items:[],sets=Array.isArray(data.sets
 const contact=data.contact||{},wa=String(contact.whatsapp||'').replace(/\D/g,''),email=String(contact.email||'');
 if(!items.length&&!sets.length){status.textContent='The original postcard collection is being prepared. For available designs, please contact the author.';const p=el('p');if(email){const link=el('a',{href:'mailto:'+email},'Ask about postcards by email');p.append(link)}status.append(p);return}
 status.hidden=true;
-for(const item of [...items,...sets]){
- if(!item||!item.id||!item.title||typeof item.price!=='number'||!Number.isFinite(item.price)||item.price<0||!item.image)continue;
- const card=el('article'),img=el('img',{src:item.image,alt:item.alt||item.title,loading:'lazy',decoding:'async'}),body=el('div',{class:'body'});
- img.addEventListener('click',()=>show(item.image,item.alt||item.title));card.append(img);
+for(const item of [...sets,...items]){
+ if(!item||!item.id||!item.title||typeof item.price!=='number'||!Number.isFinite(item.price)||item.price<0 )continue;
+ const card=el('article'),body=el('div',{class:'body'}); if(item.image){const img=el('img',{src:item.image,alt:item.alt||item.title,loading:'lazy',decoding:'async'});img.addEventListener('click',()=>show(item.image,item.alt||item.title));card.append(img);}
  const title=el('h2',null,item.title),price=el('p',{class:'price'},fmt.format(item.price)),actions=el('div',{class:'actions'});
- const preview=el('button',{type:'button',class:'secondary'},'Enlarge');preview.addEventListener('click',()=>show(item.image,item.alt||item.title));actions.append(preview);
+ const preview=el('button',{type:'button',class:'secondary'},'Enlarge');preview.addEventListener('click',()=>show(item.image,item.alt||item.title));if(item.image)actions.append(preview); if(Array.isArray(item.members)){body.append(el('p',null,item.members.map(id=>items.find(x=>x.id===id)?.title||id).join(' · ')));}
  const msg='Hello, I would like to order '+item.title+' ('+item.id+'), listed at '+fmt.format(item.price)+'. Please confirm availability, delivery and payment.';
  if(wa){actions.append(el('a',{class:'order',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener noreferrer'},'WhatsApp order'))}
  if(email){actions.append(el('a',{class:'order secondary',href:'mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg)},'Email order'))}
