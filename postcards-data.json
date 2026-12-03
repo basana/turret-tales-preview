@@ -1,11 +1,100 @@
 {
-  "version": "2026-12-02",
+  "version": "2026-12-03",
   "currency": "EUR",
-  "items": [],
-  "sets": [],
+  "items": [
+    {
+      "id": "card-01",
+      "title": "St. Castor Basilica",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-01.webp",
+      "alt": "St. Castor Basilica"
+    },
+    {
+      "id": "card-02",
+      "title": "Marksburg Castle",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-02.webp",
+      "alt": "Marksburg Castle"
+    },
+    {
+      "id": "card-03",
+      "title": "Stolzenfels — Front View",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-03.webp",
+      "alt": "Stolzenfels — Front View"
+    },
+    {
+      "id": "card-04",
+      "title": "Rhine & Moselle — Telescope View",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-04.webp",
+      "alt": "Rhine & Moselle — Telescope View"
+    },
+    {
+      "id": "card-05",
+      "title": "German Corner — View from Ehrenbreitstein",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-05.webp",
+      "alt": "German Corner — View from Ehrenbreitstein"
+    },
+    {
+      "id": "card-06",
+      "title": "German Corner — Through the Trees",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-06.webp",
+      "alt": "German Corner — Through the Trees"
+    },
+    {
+      "id": "card-07",
+      "title": "Stolzenfels — Castle Gardens",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-07.webp",
+      "alt": "Stolzenfels — Castle Gardens"
+    },
+    {
+      "id": "card-08",
+      "title": "Emperor William I — German Corner",
+      "price": null,
+      "image": null,
+      "plannedImage": "postcards/card-08.webp",
+      "alt": "Emperor William I — German Corner"
+    }
+  ],
+  "sets": [
+    {
+      "id": "rhine-castles",
+      "title": "Rhine Castles Collection",
+      "members": [
+        "card-03",
+        "card-07",
+        "card-02"
+      ],
+      "price": null,
+      "image": null
+    },
+    {
+      "id": "koblenz",
+      "title": "Koblenz Collection",
+      "members": [
+        "card-08",
+        "card-05",
+        "card-06",
+        "card-01"
+      ],
+      "price": null,
+      "image": null
+    }
+  ],
   "contact": {
     "email": "allyearoundtour@gmail.com",
     "whatsapp": "491772850207"
   },
-  "notes": "Add only author-approved originals. Each item requires id,title,price,image,alt. Example item is documentation only, not a product: {id:'card-01',title:'...',price:3.5,image:'postcards/card-01.webp',alt:'...'}"
+  "notes": "Approved catalog metadata. Null price/image means pending; do not enable payment or show missing images. Original artwork upload pending."
 }
