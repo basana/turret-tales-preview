@@ -2433,7 +2433,11 @@ function _showPoiToast(mapObj, poi, emoji) {
     toast.innerHTML = `${emoji} ${poi.name} · ${poi.city}`;
   }
   toast.classList.add('show');
-  toast.onclick = () => { _focusPoiOnMap(mapObj, poi); };
+  toast.onclick = () => {
+    clearTimeout(toast._hideTimer);
+    toast.classList.remove('show');
+    _focusPoiOnMap(mapObj, poi);
+  };
   clearTimeout(toast._hideTimer);
   if (mapObj !== xmasMapObj) toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 4000);
 }
@@ -4971,14 +4975,21 @@ function xmasCompanyStyle(co) {
 }
 const VIKING_BERTHS = { koblenz: [{ co: 'Viking', name: 'Konrad-Adenauer-Ufer', ll: [50.35975, 7.60466] }], oberwesel: [], boppard: [{ co: 'KD', name: 'KD Landebrücke 7', ll: null }], bacharach: [], lahnstein: [], ruedesheim: [] };
 
+const XMAS_KNOWN_BERTHS = [
+  {id:'kd4',lat:50.360863,lng:7.605562,label:'KD · Landebrücke Nr. 4'},
+  {id:'kd5',lat:50.359770,lng:7.605171,label:'KD · Landebrücke Nr. 5'},
+  {id:'kd-rheinanlagen',lat:50.348845,lng:7.598990,label:'KD · Rheinanlagen'},
+  {id:'viking',lat:50.359750,lng:7.604660,label:'Viking · Konrad-Adenauer-Ufer'}
+];
+
 const XG = {
-  de: {backAt:'Sie sind wieder bei {name}', btn:'GPS', locating:'Standort wird ermittelt …', err:'GPS nicht verfügbar', ship:'Ihr Schiff / Treffpunkt', saveShip:'📌 Rückkehrpunkt speichern', saveLocation:'📌 Speichern', clearShip:'Schiff entfernen', min:'Min. zu Fuß', shipMin:'Min. mit dem Schiff', departLabel:'Abfahrtszeit', enough:'Zeit reicht, ca. {n} Min. Reserve', notEnough:'Achtung: ca. {n} Min. zu spät', popupTitle:'GPS: Entfernungen zu den Märkten', popupItems:['Entfernung von Ihrem Standort zu jedem Markt','Entfernung zu Ihrem Schiff oder Treffpunkt','Ob die Zeit bis zur Abfahrt reicht'], shipPrompt:'Name für diesen Punkt', shipDefault:'Schiff', berth:'Viking-Anleger'},
-  fr: {backAt:'Vous êtes de retour à {name}', btn:'GPS', locating:'Localisation…', err:'GPS indisponible', ship:'Votre bateau / point de rendez-vous', saveShip:'📌 Enregistrer le point de retour', saveLocation:'📌 Enregistrer', clearShip:'Supprimer le bateau', min:'min à pied', shipMin:'min en bateau', departLabel:'Heure de départ', enough:'Le temps suffit, environ {n} min de marge', notEnough:'Attention : environ {n} min de retard', popupTitle:'GPS : distances jusqu’aux marchés', popupItems:['Distance entre votre position et chaque marché','Distance jusqu’à votre bateau ou au point de rendez-vous','Si le temps suffit avant le départ'], shipPrompt:'Nom de ce point', shipDefault:'Bateau', berth:'Accostage Viking'},
-  nl: {backAt:'U bent terug bij {name}', btn:'GPS', locating:'Locatie wordt bepaald…', err:'GPS niet beschikbaar', ship:'Uw schip / ontmoetingspunt', saveShip:'📌 Terugkeerpunt opslaan', saveLocation:'📌 Opslaan', clearShip:'Schip verwijderen', min:'min lopen', shipMin:'min varen', departLabel:'Vertrektijd', enough:'Tijd genoeg, ca. {n} min. marge', notEnough:'Let op: ca. {n} min. te laat', popupTitle:'GPS: afstanden tot de markten', popupItems:['Afstand van uw locatie tot elke markt','Afstand tot uw schip of ontmoetingspunt','Of de tijd tot vertrek genoeg is'], shipPrompt:'Naam van dit punt', shipDefault:'Schip', berth:'Viking-aanlegplaats'},
-  en: {backAt:'You’re back at {name}', btn:'GPS', locating:'Locating…', err:'GPS not available', ship:'Your ship / meeting point', saveShip:'📌 Save return point', saveLocation:'📌 Save', clearShip:'Remove ship', min:'min walk', shipMin:'min by boat', departLabel:'Departure time', enough:'Enough time, about {n} min to spare', notEnough:'Warning: about {n} min too late', popupTitle:'GPS: distances to the markets', popupItems:['Distance from your position to each market','Distance to your ship or meeting point','Whether there is enough time before departure'], shipPrompt:'Name for this point', shipDefault:'Ship', berth:'Viking berth'},
-  ru: {backAt:'Вы вернулись к точке «{name}»', btn:'GPS', locating:'Определяем местоположение…', err:'GPS недоступен', ship:'Ваш корабль / место встречи', saveShip:'📌 Сохранить точку возвращения', saveLocation:'📌 Сохранить', clearShip:'Убрать корабль', min:'мин пешком', shipMin:'мин. на корабле', departLabel:'Время отхода', enough:'Времени хватает, запас около {n} мин', notEnough:'Не успеваете примерно на {n} мин', popupTitle:'GPS: расстояния до рынков', popupItems:['Расстояние от вашего места до каждого рынка','Расстояние до вашего корабля или места встречи','Хватит ли времени до отхода'], shipPrompt:'Название этой точки', shipDefault:'Корабль', berth:'Причал Viking'},
-  zh: {backAt:'您已返回 {name}', btn:'GPS', locating:'正在定位…', err:'GPS 不可用', ship:'您的船 / 集合地点', saveShip:'📌 保存返回地点', saveLocation:'📌 保存', clearShip:'移除船只', min:'分钟步行', shipMin:'分钟乘船', departLabel:'出发时间', enough:'时间充裕，还有约 {n} 分钟余量', notEnough:'注意：大约会迟到 {n} 分钟', popupTitle:'GPS：到各市集的距离', popupItems:['您所在位置到每个市集的距离','到您船只或集合地点的距离','出发前时间是否充足'], shipPrompt:'为该地点命名', shipDefault:'船', berth:'Viking 码头'},
-  he: {backAt:'חזרתם אל {name}', btn:'GPS', locating:'מאתר מיקום…', err:'GPS לא זמין', ship:'הספינה שלכם / נקודת המפגש', saveShip:'📌 שמירת נקודת חזרה', saveLocation:'📌 שמירה', clearShip:'הסרת הספינה', min:'דק׳ הליכה', shipMin:'דק׳ בספינה', departLabel:'שעת יציאה', enough:'יש זמן, כ-{n} דק׳ רווח', notEnough:'שימו לב: איחור של כ-{n} דק׳', popupTitle:'GPS: מרחקים לשווקים', popupItems:['המרחק ממיקומכם לכל שוק','המרחק לספינה שלכם או לנקודת המפגש','האם יש מספיק זמן לפני היציאה'], shipPrompt:'שם לנקודה זו', shipDefault:'ספינה', berth:'רציף Viking'}
+  de: {retry:'Standort fehlt vorübergehend · Erneut versuchen', backAt:'Sie sind wieder bei {name}', btn:'GPS', locating:'Standort wird ermittelt …', err:'GPS nicht verfügbar', ship:'Ihr Schiff / Treffpunkt', saveShip:'📌 Rückkehrpunkt speichern', saveLocation:'📌 Speichern', clearShip:'Schiff entfernen', min:'Min. zu Fuß', shipMin:'Min. mit dem Schiff', departLabel:'Abfahrtszeit', enough:'Zeit reicht, ca. {n} Min. Reserve', notEnough:'Achtung: ca. {n} Min. zu spät', popupTitle:'GPS: Entfernungen zu den Märkten', popupItems:['Entfernung von Ihrem Standort zu jedem Markt','Entfernung zu Ihrem Schiff oder Treffpunkt','Ob die Zeit bis zur Abfahrt reicht'], shipPrompt:'Name für diesen Punkt', shipDefault:'Schiff', berth:'Viking-Anleger'},
+  fr: {retry:'Position temporairement indisponible · Réessayer', backAt:'Vous êtes de retour à {name}', btn:'GPS', locating:'Localisation…', err:'GPS indisponible', ship:'Votre bateau / point de rendez-vous', saveShip:'📌 Enregistrer le point de retour', saveLocation:'📌 Enregistrer', clearShip:'Supprimer le bateau', min:'min à pied', shipMin:'min en bateau', departLabel:'Heure de départ', enough:'Le temps suffit, environ {n} min de marge', notEnough:'Attention : environ {n} min de retard', popupTitle:'GPS : distances jusqu’aux marchés', popupItems:['Distance entre votre position et chaque marché','Distance jusqu’à votre bateau ou au point de rendez-vous','Si le temps suffit avant le départ'], shipPrompt:'Nom de ce point', shipDefault:'Bateau', berth:'Accostage Viking'},
+  nl: {retry:'Locatie tijdelijk onbeschikbaar · Opnieuw proberen', backAt:'U bent terug bij {name}', btn:'GPS', locating:'Locatie wordt bepaald…', err:'GPS niet beschikbaar', ship:'Uw schip / ontmoetingspunt', saveShip:'📌 Terugkeerpunt opslaan', saveLocation:'📌 Opslaan', clearShip:'Schip verwijderen', min:'min lopen', shipMin:'min varen', departLabel:'Vertrektijd', enough:'Tijd genoeg, ca. {n} min. marge', notEnough:'Let op: ca. {n} min. te laat', popupTitle:'GPS: afstanden tot de markten', popupItems:['Afstand van uw locatie tot elke markt','Afstand tot uw schip of ontmoetingspunt','Of de tijd tot vertrek genoeg is'], shipPrompt:'Naam van dit punt', shipDefault:'Schip', berth:'Viking-aanlegplaats'},
+  en: {retry:'Location temporarily unavailable · Retry', backAt:'You’re back at {name}', btn:'GPS', locating:'Locating…', err:'GPS not available', ship:'Your ship / meeting point', saveShip:'📌 Save return point', saveLocation:'📌 Save', clearShip:'Remove ship', min:'min walk', shipMin:'min by boat', departLabel:'Departure time', enough:'Enough time, about {n} min to spare', notEnough:'Warning: about {n} min too late', popupTitle:'GPS: distances to the markets', popupItems:['Distance from your position to each market','Distance to your ship or meeting point','Whether there is enough time before departure'], shipPrompt:'Name for this point', shipDefault:'Ship', berth:'Viking berth'},
+  ru: {retry:'Местоположение временно недоступно · Повторить', backAt:'Вы вернулись к точке «{name}»', btn:'GPS', locating:'Определяем местоположение…', err:'GPS недоступен', ship:'Ваш корабль / место встречи', saveShip:'📌 Сохранить точку возвращения', saveLocation:'📌 Сохранить', clearShip:'Убрать корабль', min:'мин пешком', shipMin:'мин. на корабле', departLabel:'Время отхода', enough:'Времени хватает, запас около {n} мин', notEnough:'Не успеваете примерно на {n} мин', popupTitle:'GPS: расстояния до рынков', popupItems:['Расстояние от вашего места до каждого рынка','Расстояние до вашего корабля или места встречи','Хватит ли времени до отхода'], shipPrompt:'Название этой точки', shipDefault:'Корабль', berth:'Причал Viking'},
+  zh: {retry:'暂时无法定位 · 重试', backAt:'您已返回 {name}', btn:'GPS', locating:'正在定位…', err:'GPS 不可用', ship:'您的船 / 集合地点', saveShip:'📌 保存返回地点', saveLocation:'📌 保存', clearShip:'移除船只', min:'分钟步行', shipMin:'分钟乘船', departLabel:'出发时间', enough:'时间充裕，还有约 {n} 分钟余量', notEnough:'注意：大约会迟到 {n} 分钟', popupTitle:'GPS：到各市集的距离', popupItems:['您所在位置到每个市集的距离','到您船只或集合地点的距离','出发前时间是否充足'], shipPrompt:'为该地点命名', shipDefault:'船', berth:'Viking 码头'},
+  he: {retry:'המיקום אינו זמין זמנית · ניסיון חוזר', backAt:'חזרתם אל {name}', btn:'GPS', locating:'מאתר מיקום…', err:'GPS לא זמין', ship:'הספינה שלכם / נקודת המפגש', saveShip:'📌 שמירת נקודת חזרה', saveLocation:'📌 שמירה', clearShip:'הסרת הספינה', min:'דק׳ הליכה', shipMin:'דק׳ בספינה', departLabel:'שעת יציאה', enough:'יש זמן, כ-{n} דק׳ רווח', notEnough:'שימו לב: איחור של כ-{n} דק׳', popupTitle:'GPS: מרחקים לשווקים', popupItems:['המרחק ממיקומכם לכל שוק','המרחק לספינה שלכם או לנקודת המפגש','האם יש מספיק זמן לפני היציאה'], shipPrompt:'שם לנקודה זו', shipDefault:'ספינה', berth:'רציף Viking'}
 };
 const XMAS_DEPART_KEY = 'xmasDepart';
 // A newly saved or removed ship must never inherit the previous ship's departure time or warning acknowledgement.
@@ -5073,7 +5084,21 @@ function xmasFloatingText(k){
  };return (d[xmasLang]||d.en)[k] || d.en[k];
 }
 function xmasFloatingEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function xmasFloatingCollapse(){const nav=document.querySelector('.xmas-floating-nav');if(!nav)return;nav.classList.remove('open','expanded','is-dragging');const st=nav.closest('.xmas-map-stage');if(st)st.classList.remove('xmas-sheet-open','xmas-sheet-expanded');const back=document.querySelector('.xmas-back-to-map');if(back)back.hidden=false;if(xmasMapObj)setTimeout(()=>xmasMapObj.invalidateSize(),280);}
+function xmasFloatingCollapse(onResize) {
+  const nav = document.querySelector('.xmas-floating-nav');
+  if (nav) {
+    nav.classList.remove('open','expanded','is-dragging');
+    nav.closest('.xmas-map-stage')?.classList.remove('xmas-sheet-open','xmas-sheet-expanded');
+    const back = document.querySelector('.xmas-back-to-map');
+    if (back) back.hidden = false;
+  }
+  const map = xmasMapObj;
+  if (map) setTimeout(() => {
+    if (map !== xmasMapObj) return;
+    map.invalidateSize({pan: false});
+    if (onResize) onResize(map);
+  }, 280);
+}
 function updateXmasFloatingNavContent(){
  const nav=document.querySelector('.xmas-floating-nav');if(!nav)return;
  const cat=nav.dataset.category||'explore',p=nav.querySelector('.xmas-floating-content'),gp=p.querySelector('#xmasGpsPanel'),save=p.querySelector('#xmasSaveLocationBtn'),towns=p.querySelector('.xmas-town-list'),empty=nav.querySelector('.xmas-floating-empty'),saved=getSavedSpot();
@@ -5085,7 +5110,7 @@ function updateXmasFloatingNavContent(){
  if(towns)towns.hidden=cat!=='explore';
  if(empty){if(cat==='ship'){empty.hidden=!!saved;empty.textContent=xmasFloatingText('noShip');}else{const has=!!(gp&&gp.querySelector('.xmas-gps-row:not(.xmas-gps-ship)'));empty.hidden=has;empty.textContent=xmasFloatingText('gps');}}
  const staticSaved=nav.querySelector('.xmas-floating-static-saved');
- if(staticSaved){staticSaved.hidden=cat!=='ship'||!saved;if(saved){staticSaved.innerHTML='<button type="button" class="xmas-floating-static-link">⚓ '+xmasFloatingEsc(xmasFloatingText('backShip')||xmasFloatingText('show'))+'</button>';staticSaved.querySelector('button').onclick=()=>{xmasFloatingCollapse();if(xmasMapObj){xmasMapObj.setView([saved.lat,saved.lng],17,{animate:true});setTimeout(()=>xmasMapObj.invalidateSize(),280);}};}}
+ if(staticSaved){staticSaved.hidden=cat!=='ship'||!saved;if(saved){staticSaved.innerHTML='<button type="button" class="xmas-floating-static-link">⚓ '+xmasFloatingEsc(xmasFloatingText('backShip')||xmasFloatingText('show'))+'</button>';staticSaved.querySelector('button').onclick=()=>{xmasFloatingCollapse(map=>map.setView([saved.lat,saved.lng],17,{animate:true}));};}}
  const knownBerths=nav.querySelector('#xmasKnownKoblenzBerths');
  if(knownBerths){
   const KBT={
@@ -5099,35 +5124,16 @@ function updateXmasFloatingNavContent(){
   };
   const kt=KBT[xmasLang]||KBT.en;
   knownBerths.hidden=cat!=='ship';
-  if(xmasMapObj){
-   const berthSpecs=[
-    {id:'kd4',lat:50.360863,lng:7.605562,label:'KD · Landebrücke Nr. 4'},
-    {id:'kd5',lat:50.359770,lng:7.605171,label:'KD · Landebrücke Nr. 5'},
-    {id:'kd-rheinanlagen',lat:50.348845,lng:7.598990,label:'KD · Rheinanlagen'},
-    {id:'viking',lat:50.359750,lng:7.604660,label:'Viking · Konrad-Adenauer-Ufer'}
-   ];
-   if(!xmasMapObj._xmasKnownBerthLayerGroup)xmasMapObj._xmasKnownBerthLayerGroup=L.layerGroup().addTo(xmasMapObj);
-   const berthLayer=xmasMapObj._xmasKnownBerthLayerGroup;
-   berthLayer.clearLayers();
-   xmasMapObj._xmasKnownBerthMarkers={};
-   if(cat==='ship')berthSpecs.forEach(b=>{
-    const marker=L.marker([b.lat,b.lng],{icon:L.divIcon({className:'',html:'<div class="xmas-berth-marker" aria-label="Passenger ship berth">🚢</div>',iconSize:[42,42],iconAnchor:[21,21]})});
-    marker.bindPopup('<strong>'+b.label+'</strong>');
-    marker.addTo(berthLayer);
-    xmasMapObj._xmasKnownBerthMarkers[b.id]=marker;
-   });
-  }
   knownBerths.innerHTML='<h3>'+kt.title+'</h3>'+
-   '<button type="button" class="xmas-known-berth" data-berth-lat="50.360863" data-berth-lng="7.605562"><strong>KD · Landebrücke Nr. 4</strong><small>'+kt.confirmed+'</small></button>'+
-   '<button type="button" class="xmas-known-berth" data-berth-lat="50.359770" data-berth-lng="7.605171"><strong>KD · Landebrücke Nr. 5</strong><small>'+kt.confirmed+'</small></button>'+
-   '<button type="button" class="xmas-known-berth" data-berth-lat="50.348845" data-berth-lng="7.598990"><strong>KD · Rheinanlagen</strong><small>'+kt.confirmed+'</small></button>'+
-   '<button type="button" class="xmas-known-berth" data-berth-lat="50.359750" data-berth-lng="7.604660"><strong>Viking · Konrad-Adenauer-Ufer</strong><small>'+kt.viking+'</small></button>'+
+   XMAS_KNOWN_BERTHS.map(b=>'<button type="button" class="xmas-known-berth" data-berth-id="'+b.id+'"><strong>'+b.label+'</strong><small>'+(b.id==='viking'?kt.viking:kt.confirmed)+'</small></button>').join('')+
    '<p>'+kt.note+'</p>';
-  knownBerths.querySelectorAll('[data-berth-lat]').forEach(button=>button.addEventListener('click',()=>{
-   const lat=Number(button.dataset.berthLat),lng=Number(button.dataset.berthLng);
-   if(!Number.isFinite(lat)||!Number.isFinite(lng)||!xmasMapObj)return;
-   const berthId=button.dataset.berthLat==='50.360863'?'kd4':button.dataset.berthLat==='50.359770'?'kd5':button.dataset.berthLat==='50.348845'?'kd-rheinanlagen':'viking';
-   xmasFloatingCollapse();setTimeout(()=>{xmasMapObj.setView([lat,lng],17,{animate:true});xmasMapObj.invalidateSize();const marker=xmasMapObj._xmasKnownBerthMarkers&&xmasMapObj._xmasKnownBerthMarkers[berthId];if(marker)marker.openPopup();},280);
+  knownBerths.querySelectorAll('[data-berth-id]').forEach(button=>button.addEventListener('click',()=>{
+   const marker=xmasMapObj?._xmasKnownBerthMarkers?.[button.dataset.berthId];
+   if(!marker)return;
+   xmasFloatingCollapse(map=>{
+    map.setView(marker.getLatLng(),17,{animate:false});
+    marker.openPopup();
+   });
   }));
  }
  const sub=nav.querySelector('[data-shortcut-sub="ship"]');if(sub)sub.textContent=saved?saved.label:xmasFloatingText('shipSub');
@@ -5202,7 +5208,7 @@ function initXmasFloatingNav(){
  const known=document.createElement('section');known.id='xmasKnownKoblenzBerths';known.className='xmas-known-berths';known.hidden=true;content.appendChild(known);
  if(towns)towns.addEventListener('click',e=>{const card=e.target.closest('.xmas-town-card');if(!card)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();xmasSelectMarket(card.dataset.xc);},true);
  nav.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>xmasFloatingOpen(b.dataset.category)));
- nav.querySelector('.xmas-floating-close').addEventListener('click',xmasFloatingCollapse);
+ nav.querySelector('.xmas-floating-close').addEventListener('click',()=>xmasFloatingCollapse());
  const h=nav.querySelector('.xmas-floating-handle');let drag=null;
   h.addEventListener('pointerdown',e=>{if(!nav.classList.contains('open'))return;const sh=nav.querySelector('.xmas-floating-sheet');drag={y:e.clientY,height:sh.getBoundingClientRect().height,stage:Math.max(1,nav.clientHeight)};nav.classList.add('is-dragging');try{h.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();e.stopPropagation();});
   h.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();e.stopPropagation();const pct=Math.max(20,Math.min(97,(drag.height+drag.y-e.clientY)/drag.stage*100));nav.style.setProperty('--sheet-height',pct+'%');nav.style.setProperty('--sheet-side',Math.max(0,(97-pct)/97*7)+'px');nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);});
@@ -5234,7 +5240,9 @@ function initXmasFloatingNav(){
   updateXmasFloatingNavContent();
 }
 
-let xmasGpsWatch = null, xmasGpsPos = null, xmasGpsMarker = null, xmasSpotMarker = null, xmasSpotCircle = null, xmasBerthMarkers = [];
+let xmasGpsWatch = null, xmasGpsPos = null, xmasGpsMarker = null, xmasSpotMarker = null, xmasSpotCircle = null;
+
+let xmasGpsRetry = false;
 
 function xmasG(k) { return (XG[xmasLang] || XG.de)[k]; }
 function xmasWalkMin(d) { return Math.max(1, Math.round(d * 1.3 / 75)); } // Luftlinie x 1,3 Umweg, 75 m/min
@@ -5295,7 +5303,7 @@ function xmasUpdateReturnWarning(margin,depart,sp){
 }
 function xmasGpsBtnHtml() {
   const lock = isPremiumUnlocked() ? '' : ' <span class="xmas-lock">✦</span>';
-  return `<button class="xmas-gps-btn${xmasGpsWatch !== null ? ' active' : ''}" id="xmasGpsBtn">📍 ${xmasG('btn')}${lock}</button>`;
+  return `<button class="xmas-gps-btn${xmasGpsWatch !== null ? ' active' : ''}" id="xmasGpsBtn">📍 ${xmasGpsRetry ? xmasG('retry') : xmasGpsPos ? 'GPS ON' : xmasG(xmasGpsWatch !== null ? 'locating' : 'btn')}${lock}</button>`;
 }
 function xmasGpsTargets() {
   // Every marker gets its own market/place name, not a repeated city heading.
@@ -5397,17 +5405,34 @@ function syncXmasGpsMarkerOverlap() {
 function xmasDrawGpsLayers() {
   if (!xmasMapObj || typeof L === 'undefined') return;
   // Remove previous layers before rebuilding them; do not leave stale GPS/ship markers behind.
-  [xmasSpotCircle, xmasGpsMarker, xmasSpotMarker, ...xmasBerthMarkers].forEach(layer => {
+  [xmasSpotCircle, xmasGpsMarker, xmasSpotMarker].forEach(layer => {
     if (layer && xmasMapObj.hasLayer(layer)) xmasMapObj.removeLayer(layer);
   });
   xmasSpotCircle = null;
   xmasGpsMarker = null;
   xmasSpotMarker = null;
-  xmasBerthMarkers = [];
-  xmasBerthList().forEach(b => {
-    const berthHtml = '<div class="xmas-berth" style="--bc:' + xmasCompanyStyle(b.co).bg + '"><span class="xmas-berth-letter">' + xmasCompanyStyle(b.co).letter + '</span>' + b.co + ' PIER</div>';
-    xmasBerthMarkers.push(L.marker(b.ll, { icon: L.divIcon({ className: '', html: berthHtml, iconSize: null, iconAnchor: [0, 0] }) }).bindTooltip(b.co + ' PIER: ' + b.name).addTo(xmasMapObj));
-  });
+  if (!xmasMapObj._xmasKnownBerthLayerGroup) {
+    const berthLayer = L.layerGroup().addTo(xmasMapObj);
+    xmasMapObj._xmasKnownBerthLayerGroup = berthLayer;
+    xmasMapObj._xmasKnownBerthMarkers = {};
+    XMAS_KNOWN_BERTHS.forEach(b => {
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="xmas-berth-marker" aria-label="Passenger ship berth">🚢</div>',
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      });
+      const marker = L.marker([b.lat, b.lng], { icon }).bindPopup('<strong>'+b.label+'</strong>').addTo(berthLayer);
+      xmasMapObj._xmasKnownBerthMarkers[b.id] = marker;
+    });
+    xmasBerthList().forEach(b => {
+      if (XMAS_KNOWN_BERTHS.some(known => known.lat === b.ll[0] && known.lng === b.ll[1])) return;
+      const style = xmasCompanyStyle(b.co);
+      const html = '<div class="xmas-berth" style="--bc:' + style.bg + '"><span class="xmas-berth-letter">' + style.letter + '</span>' + b.co + ' PIER</div>';
+      const icon = L.divIcon({ className: '', html, iconSize: null, iconAnchor: [0, 0] });
+      L.marker(b.ll, { icon }).bindTooltip(b.co + ' PIER: ' + b.name).addTo(berthLayer);
+    });
+  }
   if (xmasGpsPos) {
     xmasGpsMarker = L.marker([xmasGpsPos.lat, xmasGpsPos.lng], { icon: L.divIcon({ className: '', html: '<div class="gps-user-halo"></div>', iconSize: [66, 66], iconAnchor: [33, 33] }), zIndexOffset: 1000 }).addTo(xmasMapObj);
   }
@@ -5430,16 +5455,23 @@ function xmasFocusUserAndNearest() {
 }
 
 function xmasStartGps() {
-  if (xmasMapObj) xmasMapObj._xmasGpsFitDone = false;
+  if (xmasGpsWatch !== null && !xmasGpsRetry) return;
   if (!navigator.geolocation) {
     if(xmasPendingShipSave){xmasPendingShipSave=false;xmasShowShipSetupDialog(true);}
     const saveButton = document.getElementById('xmasSaveLocationBtn');
     if (saveButton) saveButton.hidden = true;
     xmasSetGpsLabel(xmasG('err')); return;
   }
-  if (xmasGpsWatch !== null) return;
+  if (xmasGpsRetry && xmasGpsWatch !== null) {
+    navigator.geolocation.clearWatch(xmasGpsWatch);
+  } else if (xmasMapObj) {
+    xmasMapObj._xmasGpsFitDone = false;
+  }
+  xmasGpsRetry = false;
   xmasSetGpsLabel(xmasG('locating'), true);
-  xmasGpsWatch = navigator.geolocation.watchPosition(pos => {
+  const watchId = navigator.geolocation.watchPosition(pos => {
+    if (xmasGpsWatch !== watchId) return;
+    xmasGpsRetry = false;
     xmasGpsPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     const followButton = document.getElementById('xmasGpsFollowBtn'); if (followButton) followButton.classList.add('show');
     xmasSetGpsLabel('GPS ON', true);
@@ -5454,13 +5486,21 @@ function xmasStartGps() {
     }
     xmasUpdateGpsPanel();
     if(xmasPendingShipSave){xmasPendingShipSave=false;const nav=document.querySelector('.xmas-floating-nav');if(nav&&nav.dataset.category!=='ship')xmasFloatingOpen('ship');const saveBtn=document.getElementById('xmasSaveLocationBtn');if(saveBtn)saveBtn.hidden=false;xmasSaveShipAt(xmasGpsPos.lat,xmasGpsPos.lng);}
-  }, () => {
+  }, error => {
+    if (xmasGpsWatch !== watchId) return;
+    console.warn('Christmas GPS error', error.code, error.message);
+    if (error.code === 2 || error.code === 3) {
+      xmasGpsRetry = true;
+      xmasSetGpsLabel(xmasG('retry'), true);
+      return;
+    }
+    xmasGpsRetry = false;
     if(xmasPendingShipSave){xmasPendingShipSave=false;xmasShowShipSetupDialog(true);}
     const saveButton = document.getElementById('xmasSaveLocationBtn');
     if (saveButton) saveButton.hidden = true;
-    xmasSetGpsLabel(xmasG('err'));
     if (xmasGpsWatch !== null) navigator.geolocation.clearWatch(xmasGpsWatch);
     xmasGpsWatch = null;
+    xmasSetGpsLabel(xmasG('err'));
     xmasGpsPos = null;
     clearXmasServiceLine();
     if (xmasMapObj) {
@@ -5473,10 +5513,12 @@ function xmasStartGps() {
     }
     setXmasGpsTargetMarker(null);
     try { localStorage.setItem('rhineGuideGpsActive', 'false'); } catch(e){}
-  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+  }, { enableHighAccuracy: false, maximumAge: 10000, timeout: 30000 });
+  xmasGpsWatch = watchId;
   try { localStorage.setItem('rhineGuideGpsActive', 'true'); } catch(e){}
 }
 function xmasStopGps() {
+  xmasGpsRetry = false;
   clearXmasServiceLine();
   if (xmasMapObj) {
     xmasMapObj._poiGpsZoomed = false;
@@ -5582,7 +5624,7 @@ function xmasUpdateGpsPanel() {
     row.addEventListener('click', () => {
       const lat = parseFloat(row.dataset.lat);
       const lng = parseFloat(row.dataset.lng);
-      if (xmasMapObj && !isNaN(lat)) { xmasFloatingCollapse(); setTimeout(()=>{xmasMapObj.setView([lat,lng],17,{animate:true});xmasMapObj.invalidateSize();},260); }
+      if (Number.isFinite(lat) && Number.isFinite(lng)) xmasFloatingCollapse(map => map.setView([lat,lng],17,{animate:true}));
     });
   });
   const clr = document.getElementById('xmasShipClear');
@@ -5739,7 +5781,7 @@ function renderChristmas(townKey) {
   const gpsBtn = document.getElementById('xmasGpsBtn');
   if (gpsBtn) {
     gpsBtn.addEventListener('click', () => {
-      if (xmasGpsWatch !== null) xmasStopGps();
+      if (xmasGpsWatch !== null && !xmasGpsRetry) xmasStopGps();
       else if (isPremiumUnlocked()) xmasStartGps();
       else openPremiumPopup('xmas');
     });
