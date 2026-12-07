@@ -9203,7 +9203,7 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
  for(const map of document.querySelectorAll('#xmasMap,#mapDiv')){
  if(!map.getClientRects().length||!map.offsetWidth)continue;
  const top=map.getBoundingClientRect().top;
- const h=Math.max(220,Math.min(Math.floor(bottom-top-32),Math.floor((window.visualViewport?window.visualViewport.height:window.innerHeight)*.60)));
+ const h=Math.max(220,Math.min(Math.floor(bottom-top-5),Math.floor((window.visualViewport?window.visualViewport.height:window.innerHeight)*.72)));
  const value=h+'px';
  if(map.style.getPropertyValue('--standard-phone-map-height')!==value){
  map.style.setProperty('--standard-phone-map-height',value);
@@ -9229,6 +9229,15 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
  body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) .leaflet-bottom.leaflet-left{bottom:64%}
  body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) #xmasNearestToast,
  body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) .poi-info-toast{bottom:calc(64% + 12px)}
+}
+</style>
+<style id="standard-navigation-first-v33">
+@media(max-width:600px){
+ body.xmas-on .xmas-floating-shortcut{padding:10px 8px;gap:7px;align-items:center;justify-content:flex-start}
+ body.xmas-on .xmas-floating-shortcut>span:last-child{flex:1;min-width:0}
+ body.xmas-on .xmas-floating-shortcut strong{font-size:clamp(13px,3.8vw,16px);line-height:1.15}
+ body.xmas-on .xmas-floating-shortcut small{font-size:clamp(10px,2.7vw,12px);line-height:1.2;margin-top:4px;overflow-wrap:normal}
+ body.xmas-on .xmas-floating-shortcut .xfs-icon{width:36px;height:36px;flex:0 0 36px;font-size:23px}
 }
 </style>
 </body>
