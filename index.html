@@ -5212,7 +5212,7 @@ function initXmasFloatingNav(){
  const h=nav.querySelector('.xmas-floating-handle');let drag=null;
   h.addEventListener('pointerdown',e=>{if(!nav.classList.contains('open'))return;const sh=nav.querySelector('.xmas-floating-sheet');drag={y:e.clientY,height:sh.getBoundingClientRect().height,stage:Math.max(1,stage.clientHeight)};nav.classList.add('is-dragging');try{h.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();});
   h.addEventListener('pointermove',e=>{if(!drag)return;const pct=Math.max(20,Math.min(97,(drag.height+drag.y-e.clientY)/drag.stage*100));nav.style.setProperty('--sheet-height',pct+'%');nav.style.setProperty('--sheet-side',Math.max(0,(97-pct)/97*7)+'px');nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);});
-  const finish=()=>{if(!drag)return;const pct=parseFloat(nav.style.getPropertyValue('--sheet-height'))||54;drag=null;nav.classList.remove('is-dragging');if(pct<30){xmasFloatingCollapse();return;}nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);setTimeout(()=>{if(xmasMapObj)xmasMapObj.invalidateSize();},280);};
+  const finish=()=>{if(!drag)return;const pct=parseFloat(nav.style.getPropertyValue('--sheet-height'))||38;drag=null;nav.classList.remove('is-dragging');if(pct<30){xmasFloatingCollapse();return;}nav.classList.toggle('expanded',pct>76);stage.classList.toggle('xmas-sheet-expanded',pct>76);setTimeout(()=>{if(xmasMapObj)xmasMapObj.invalidateSize();},280);};
   h.addEventListener('pointerup',finish);h.addEventListener('pointercancel',finish);h.addEventListener('lostpointercapture',finish);
   updateXmasFloatingNavContent();
 }
@@ -9105,5 +9105,81 @@ body.xmas-on #view-guide #guideNote, body.xmas-on #view-guide .xmas-hero-caption
 body.xmas-on #view-guide .xmas-hero img {clip-path:none;margin-bottom:0}
 body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
 </style>
+<style id="standard-navigation-first-v3">
+/* Standard V3: navigation-first mobile sizing. Production/Apple Sheet branches untouched. */
+@media (max-width: 600px) {
+  body.xmas-on #mapDiv,
+  body.xmas-on .xmas-map,
+  body.xmas-on .xmas-map-big {
+    height: min(80dvh, 760px) !important;
+    max-height: min(80dvh, 760px) !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+  }
+  body.xmas-on .xmas-floating-sheet { height: var(--sheet-height, 38%); }
+  body.xmas-on .xmas-map-stage.xmas-sheet-open .leaflet-bottom.leaflet-left {
+    bottom: 40%;
+  }
+  body.xmas-on .xmas-map-stage.xmas-sheet-expanded .leaflet-bottom.leaflet-left {
+    bottom: 80%;
+  }
+  body.xmas-on .xmas-map-stage.xmas-sheet-open #xmasNearestToast,
+  body.xmas-on .xmas-map-stage.xmas-sheet-open .poi-info-toast {
+    bottom: calc(40% + 12px);
+  }
+  body.xmas-on .xmas-map-stage.xmas-sheet-expanded #xmasNearestToast,
+  body.xmas-on .xmas-map-stage.xmas-sheet-expanded .poi-info-toast {
+    bottom: calc(96% + 12px);
+  }
+  body.xmas-on .header-branch {
+    top: -54px;
+    right: -48px;
+    width: 172px;
+    opacity: .63;
+  }
+  body.xmas-on #foodPromo.tt-ios-banner,
+  body.xmas-on #shopPromo.tt-ios-banner,
+  body.xmas-on #tourPromo.tt-ios-banner,
+  body.xmas-on #poiPromo.tt-ios-banner,
+  body.xmas-on #winePromo.tt-ios-banner,
+  body.xmas-on #fbCard.tt-ios-banner {
+    max-height: min(34vh, 270px) !important;
+    padding: 11px 44px 11px 13px !important;
+    gap: 6px 11px !important;
+    border-radius: 14px !important;
+  }
+  body.xmas-on #foodPromo.tt-ios-banner .food-promo-q,
+  body.xmas-on #shopPromo.tt-ios-banner .food-promo-q,
+  body.xmas-on #tourPromo.tt-ios-banner .food-promo-q,
+  body.xmas-on #poiPromo.tt-ios-banner .food-promo-q,
+  body.xmas-on #winePromo.tt-ios-banner .food-promo-q {
+    font-size: clamp(12px, 3.2vw, 14px) !important;
+    line-height: 1.22 !important;
+  }
+}
+</style>
+<script id="standard-navigation-first-v3-resize">
+/* The map container changes with dynamic iOS viewport; refresh Leaflet tiles after layout. */
+(function(){
+  let scheduled = 0;
+  function refreshMaps(){
+    if (typeof XMAS_MODE === 'undefined' || !XMAS_MODE) return;
+    if (typeof leafletMap !== 'undefined' && leafletMap) leafletMap.invalidateSize({pan:false});
+    if (typeof xmasMapObj !== 'undefined' && xmasMapObj) xmasMapObj.invalidateSize({pan:false});
+  }
+  function queueRefresh(){
+    if (scheduled) cancelAnimationFrame(scheduled);
+    scheduled = requestAnimationFrame(function(){
+      scheduled = 0;
+      refreshMaps();
+    });
+  }
+  window.addEventListener('resize', queueRefresh, {passive:true});
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', queueRefresh, {passive:true});
+  document.addEventListener('transitionend', function(event){
+    if (event.target && event.target.classList && event.target.classList.contains('xmas-floating-sheet')) queueRefresh();
+  });
+})();
+</script>
 </body>
 </html>
