@@ -8754,9 +8754,9 @@ if ('serviceWorker' in navigator) {
 (function () {
   const WP = { intervalMs: 25000, autoCloseMs: 15000 };
   const TXT = {
-    de: ['Besuchen Sie das Weingut Richard Richter in Winningen! Entdecken Sie ausgezeichnete Moselweine. Weinprobe und Verkauf auf Anfrage. Marktstraße 19.', 'Weingut finden →'],
-    en: ['Visit Weingut Richard Richter in Winningen! Discover award-winning Moselle wines. Tastings and sales on request. Marktstraße 19.', 'Find the winery →'],
-    ru: ['Посетите винодельню Richard Richter в Винингене! Откройте для себя отмеченные наградами вина Мозеля. Дегустации по запросу. Marktstraße 19.', 'Найти винодельню →']
+    de: ['Weingut Richard Richter\nEntdecken Sie unsere Moselweine!\nWeinprobe · Vinothek · Winningen', 'Weingut entdecken →'],
+    en: ['Weingut Richard Richter\nDiscover our Moselle wines!\nTasting · Wine shop · Winningen', 'Discover the winery →'],
+    ru: ['Weingut Richard Richter\nОткройте для себя вина Мозеля!\nДегустация · Винотека · Виннинген', 'Подробнее →']
   };
   const box = document.getElementById('winePromo');
   let last = Date.now(), timer = null;
@@ -9241,6 +9241,12 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
  body.xmas-on .xmas-floating-shortcut small{font-size:clamp(10px,2.7vw,12px);line-height:1.2;margin-top:4px;overflow-wrap:normal}
  body.xmas-on .xmas-floating-shortcut .xfs-icon{width:36px;height:36px;flex:0 0 36px;font-size:23px}
 }
+</style>
+<style id="richter-demo-compact">
+body #winePromo.tt-ios-banner{grid-template-columns:64px minmax(0,1fr)!important;padding:9px 42px 9px 10px!important;gap:5px 10px!important;max-height:180px!important}
+body #winePromo.tt-ios-banner .wine-promo-img{width:64px!important;height:64px!important;background:#f5ecda!important;padding:5px!important;box-sizing:border-box}
+body #winePromo.tt-ios-banner #winePromoQ{font:500 13px/1.3 system-ui,sans-serif!important;white-space:pre-line!important}
+body #winePromo.tt-ios-banner #winePromoLink{font-size:12px!important;min-height:32px!important;padding:5px 10px!important}
 </style>
 </body>
 </html>
