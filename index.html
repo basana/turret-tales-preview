@@ -1680,7 +1680,7 @@
   <button class="wine-promo-close" id="winePromoClose" aria-label="×">×</button>
   <img class="wine-promo-img" src="richter-logo.webp" alt="">
   <div class="wine-promo-q" id="winePromoQ"></div>
-  <a class="wine-promo-link" id="winePromoLink" href="https://www.google.com/maps/search/?api=1&amp;query=Weingut+Richard+Richter+Marktstra%C3%9Fe+19+Winningen" target="_blank" rel="noopener"></a>
+  <a class="wine-promo-link" id="winePromoLink" href="#view-wine"></a>
 </div>
 <div class="mv-overlay" id="miaVoucher" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
   <div class="mv-card">
@@ -8777,7 +8777,16 @@ if ('serviceWorker' in navigator) {
   window._ttShowWinePromo = tick;
   window._ttHideWinePromo = hide;
   document.getElementById('winePromoClose').addEventListener('click', hide);
-  document.getElementById('winePromoLink').addEventListener('click', hide);
+  document.getElementById('winePromoLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    hide();
+    switchView('wine');
+    setTimeout(function(){
+      const i=WINEMAKERS.findIndex(w=>w.name==='Weingut Richard Richter');
+      const card=document.querySelectorAll('#view-wine .wine-list > .route-card')[i];
+      if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+    },150);
+  });
   // Wine tasting is scheduled by the single all-topic rotation below.
 })();
 </script>
