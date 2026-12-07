@@ -5188,7 +5188,7 @@ function xmasFloatingOpen(cat){
  const townList=nav.querySelector('.xmas-town-list');if(townList)townList.scrollTop=0;
  const back=document.querySelector('.xmas-back-to-map');if(back)back.hidden=true;
  // Opening or switching the bottom panel must not erase visible pharmacy/toilet markers.
- nav.style.setProperty('--sheet-height','54%');nav.style.setProperty('--sheet-side','7px');nav.dataset.category=cat;nav.classList.add('open');nav.classList.remove('expanded','is-dragging');const stage=nav.closest('.xmas-map-stage');if(stage){stage.classList.add('xmas-sheet-open');stage.classList.remove('xmas-sheet-expanded');}
+ nav.style.setProperty('--sheet-height',window.matchMedia('(max-width:600px)').matches?'62%':'54%');nav.style.setProperty('--sheet-side','7px');nav.dataset.category=cat;nav.classList.add('open');nav.classList.remove('expanded','is-dragging');const stage=nav.closest('.xmas-map-stage');if(stage){stage.classList.add('xmas-sheet-open');stage.classList.remove('xmas-sheet-expanded');}
  nav.querySelectorAll('.xmas-floating-shortcut').forEach(b=>b.classList.toggle('active',b.dataset.category===cat));
  updateXmasFloatingNavContent();
  // Keep the berth list interactive; ship setup is opened only on explicit request.
@@ -9203,7 +9203,7 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
  for(const map of document.querySelectorAll('#xmasMap,#mapDiv')){
  if(!map.getClientRects().length||!map.offsetWidth)continue;
  const top=map.getBoundingClientRect().top;
- const h=Math.max(220,Math.min(Math.floor(bottom-top-16),Math.floor((window.visualViewport?window.visualViewport.height:window.innerHeight)*.64)));
+ const h=Math.max(220,Math.min(Math.floor(bottom-top-32),Math.floor((window.visualViewport?window.visualViewport.height:window.innerHeight)*.60)));
  const value=h+'px';
  if(map.style.getPropertyValue('--standard-phone-map-height')!==value){
  map.style.setProperty('--standard-phone-map-height',value);
@@ -9223,5 +9223,13 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
  queue();
 })();
 </script>
+<style id="standard-navigation-first-v32">
+@media(max-width:600px){
+ body.xmas-on .xmas-floating-shortcut{min-height:80px;padding-block:12px}
+ body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) .leaflet-bottom.leaflet-left{bottom:64%}
+ body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) #xmasNearestToast,
+ body.xmas-on .xmas-map-stage.xmas-sheet-open:not(.xmas-sheet-expanded) .poi-info-toast{bottom:calc(64% + 12px)}
+}
+</style>
 </body>
 </html>
