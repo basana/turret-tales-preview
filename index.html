@@ -1751,32 +1751,7 @@
 
       <!-- УКАЗАТЕЛИ К ОСНОВНЫМ РАЗДЕЛАМ — видны сразу под фото первого экрана,
            не нужно листать/угадывать, что есть в приложении -->
-      <div class="quick-links" id="quickLinks">
-        <button class="quick-link" id="qlLocations" style="--ql-color:#C08A2E">
-          <img class="quick-link-icon" src="icon-castles.webp" alt="">
-          <span class="quick-link-label" id="qlLocationsLabel">Castles</span>
-        </button>
-        <button class="quick-link" id="qlMap" style="--ql-color:#3a6ea5">
-          <img class="quick-link-icon" src="icon-map.webp" alt="">
-          <span class="quick-link-label" id="qlMapLabel">Map</span>
-        </button>
-        <button class="quick-link" id="qlInfo" style="--ql-color:#4A6B4E">
-          <img class="quick-link-icon" src="icon-info.webp" alt="">
-          <span class="quick-link-label" id="qlInfoLabel">Facts</span>
-        </button>
-        <button class="quick-link" id="qlTours" style="--ql-color:#B5602E">
-          <img class="quick-link-icon" src="icon-tours.webp" alt="">
-          <span class="quick-link-label" id="qlToursLabel">Tours</span>
-        </button>
-        <button class="quick-link" id="qlContact" style="--ql-color:#A83232">
-          <img class="quick-link-icon" src="icon-contact.webp" alt="">
-          <span class="quick-link-label" id="qlContactLabel">Contact</span>
-        </button>
-        <button class="quick-link" id="qlAbout" style="--ql-color:#7B4B8A">
-          <img class="quick-link-icon" src="icon-about.webp" alt="">
-          <span class="quick-link-label" id="qlAboutLabel">About me</span>
-        </button>
-      </div>
+      <div id="standardQuickLinksHome"></div>
 
       <div class="stats">
         <div class="stat"><p id="statTownLabel"></p><p id="statTown"></p></div>
@@ -1812,7 +1787,7 @@
     </div>
 
     <!-- ТОЧКИ И ЗАМКИ -->
-    <div class="view" id="view-castles"></div>
+    <div class="view" id="view-castles"><div id="standardQuickLinksCastles"></div><div id="standardCastlesList"></div></div>
 
     <!-- КАРТА -->
     <div class="view" id="view-map">
@@ -1913,6 +1888,7 @@ const XMAS_MODE = (function () {
   try { return localStorage.getItem('ttMode') !== 'std'; } catch (e) { return true; }
 })();
 document.body.classList.toggle('xmas-on', XMAS_MODE);
+document.getElementById(XMAS_MODE ? 'standardQuickLinksCastles' : 'standardQuickLinksHome').innerHTML = "<div class=\"quick-links\" id=\"quickLinks\">\n        <button class=\"quick-link\" id=\"qlLocations\" style=\"--ql-color:#C08A2E\">\n          <img class=\"quick-link-icon\" src=\"icon-castles.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlLocationsLabel\">Castles</span>\n        </button>\n        <button class=\"quick-link\" id=\"qlMap\" style=\"--ql-color:#3a6ea5\">\n          <img class=\"quick-link-icon\" src=\"icon-map.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlMapLabel\">Map</span>\n        </button>\n        <button class=\"quick-link\" id=\"qlInfo\" style=\"--ql-color:#4A6B4E\">\n          <img class=\"quick-link-icon\" src=\"icon-info.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlInfoLabel\">Facts</span>\n        </button>\n        <button class=\"quick-link\" id=\"qlTours\" style=\"--ql-color:#B5602E\">\n          <img class=\"quick-link-icon\" src=\"icon-tours.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlToursLabel\">Tours</span>\n        </button>\n        <button class=\"quick-link\" id=\"qlContact\" style=\"--ql-color:#A83232\">\n          <img class=\"quick-link-icon\" src=\"icon-contact.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlContactLabel\">Contact</span>\n        </button>\n        <button class=\"quick-link\" id=\"qlAbout\" style=\"--ql-color:#7B4B8A\">\n          <img class=\"quick-link-icon\" src=\"icon-about.webp\" alt=\"\">\n          <span class=\"quick-link-label\" id=\"qlAboutLabel\">About me</span>\n        </button>\n      </div>";
 if (XMAS_MODE) { const sImg = document.getElementById('splashImg'); if (sImg) sImg.src = 'xmas-splash.webp'; const sWm = document.querySelector('.splash-watermark'); if (sWm) sWm.src = 'emblem-stamp-red.png'; }
 // Переключатель версии: запоминаем выбор и перезагружаем страницу (без ?mode в адресе)
 (function () {
@@ -6709,7 +6685,7 @@ function renderQuickLinksText() {
   // Указатели видны только на самом первом экране (Кобленц) — на остальных
   // локациях до всех разделов и так уже можно дойти через обычное меню.
   const quickLinks = document.getElementById('quickLinks');
-  if (quickLinks) quickLinks.style.display = (index === 0) ? 'grid' : 'none';
+  if (quickLinks) quickLinks.style.display = (XMAS_MODE || index === 0) ? 'grid' : 'none';
   const statsBox = document.querySelector('.stats');
   if (statsBox) statsBox.classList.toggle('after-quicklinks', index === 0);
   const photoBox = document.querySelector('.photo');
@@ -6718,7 +6694,7 @@ function renderQuickLinksText() {
   // «Слово от гида» — тоже только на первом экране (index 0)
   const guideNote = document.getElementById('guideNote');
   if (guideNote) {
-    guideNote.style.display = (index === 0) ? 'flex' : 'none';
+    guideNote.style.display = (!XMAS_MODE && index === 0) ? 'flex' : 'none';
     const gnText = document.getElementById('guideNoteText');
     if (gnText) {
       gnText.innerHTML = `<span id="noteBranchShape" class="note-branch-shape" aria-hidden="true"></span>${t.guideNoteText || ''}<span class="guide-note-sig">${t.guideNoteSig || ''}</span>`;
@@ -6759,7 +6735,20 @@ function openInfoPopup(kind) {
   const title = document.getElementById('moreMenuTitle');
   const body = document.getElementById('moreMenuBody');
   if (title) title.textContent = data.title;
-  if (body) body.innerHTML = data.body;
+  if (body) {
+    body.innerHTML = data.body;
+    if (XMAS_MODE && (kind === 'about' || kind === 'guideInfo')) {
+      const note = document.getElementById('guideNote');
+      if (note) {
+        const copy = note.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        copy.querySelector('.note-branch-shape')?.remove();
+        copy.style.display = 'flex';
+        body.prepend(copy);
+      }
+    }
+  }
 
   const el = document.getElementById('moreMenu');
   const backdrop = document.getElementById('moreMenuBackdrop');
@@ -7182,7 +7171,7 @@ function stationThumbHtml(c, i) {
 }
 
 function renderCastlesList() {
-  const el = document.getElementById('view-castles');
+  const el = document.getElementById('standardCastlesList');
   // Входной экран (koblenz_altstadt) не показываем отдельной карточкой —
   // чтобы Кобленц не дублировался, в списке только "настоящая" станция
   // koblenz_city.
@@ -9111,7 +9100,10 @@ if ('serviceWorker' in navigator) {
     .xmas-floating-nav .xmas-floating-gps-prompt .gps-prompt-copy strong{font-size:17px!important}
   }
 </style>
-<link rel="stylesheet" href="standard-layout.css">
-<script src="standard-layout.js"></script>
+<style id="standard-navigation-first-v2">
+body.xmas-on #view-guide #guideNote, body.xmas-on #view-guide .xmas-hero-caption {display:none!important}
+body.xmas-on #view-guide .xmas-hero img {clip-path:none;margin-bottom:0}
+body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
+</style>
 </body>
 </html>
