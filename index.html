@@ -9181,5 +9181,47 @@ body.xmas-on #view-castles #quickLinks {display:grid!important;margin:0 0 16px}
   });
 })();
 </script>
+<style id="standard-navigation-first-v31">
+@media (max-width:600px){
+ body.xmas-on #mapDiv,body.xmas-on .xmas-map,body.xmas-on .xmas-map-big{
+ height:var(--standard-phone-map-height,48dvh)!important;
+ max-height:var(--standard-phone-map-height,48dvh)!important;
+ }
+ body.xmas-on .header-branch{width:140px;top:-62px;right:-48px}
+}
+</style>
+<script id="standard-navigation-first-v31-resize">
+(function(){
+ const mq=window.matchMedia('(max-width:600px)');
+ let pending=0;
+ function fit(){
+ pending=0;
+ if(!mq.matches)return;
+ const content=document.querySelector('.content');
+ if(!content)return;
+ const bottom=Math.min(content.getBoundingClientRect().bottom,window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:window.innerHeight);
+ for(const map of document.querySelectorAll('#xmasMap,#mapDiv')){
+ if(!map.getClientRects().length||!map.offsetWidth)continue;
+ const top=map.getBoundingClientRect().top;
+ const h=Math.max(220,Math.min(Math.floor(bottom-top-16),Math.floor((window.visualViewport?window.visualViewport.height:window.innerHeight)*.64)));
+ const value=h+'px';
+ if(map.style.getPropertyValue('--standard-phone-map-height')!==value){
+ map.style.setProperty('--standard-phone-map-height',value);
+ requestAnimationFrame(function(){
+ if(map.id==='xmasMap'&&typeof xmasMapObj!=='undefined'&&xmasMapObj)xmasMapObj.invalidateSize({pan:false});
+ if(map.id==='mapDiv'&&typeof leafletMap!=='undefined'&&leafletMap)leafletMap.invalidateSize({pan:false});
+ });
+ }
+ }
+ }
+ function queue(){if(!pending)pending=requestAnimationFrame(fit);}
+ window.addEventListener('resize',queue);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',queue);
+ document.addEventListener('click',function(){queue();setTimeout(queue,180);});
+ const content=document.querySelector('.content');
+ if(content){new MutationObserver(queue).observe(content,{childList:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(queue).observe(content);}
+ queue();
+})();
+</script>
 </body>
 </html>
