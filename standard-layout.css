@@ -1,0 +1,6 @@
+/* Standard Christmas layout only */
+.standard-navigation-first #view-guide #guideNote,
+.standard-navigation-first #view-guide .xmas-hero-caption { display:none !important; }
+.standard-navigation-first #view-guide .xmas-hero img { clip-path:none; margin-bottom:0; }
+.standard-navigation-first #view-castles #quickLinks { display:grid !important; margin: 0 0 16px; }
+.standard-navigation-first .standard-about-note { display:flex !important; margin:0 0 16px; }
