@@ -8980,12 +8980,13 @@ if ('serviceWorker' in navigator) {
 (function(){
   // Normal visitor mode: one quiet sequence per session, not a repeating carousel.
   window._ttPanelScreenshotMode=false;
-  const SHOW_MS=10000, GAP_MS=180000, FIRST_DELAY_MS=60000, RETRY_MS=5000;
+  const SHOW_MS=10000, GAP_MS=180000, FIRST_DELAY_MS=10000, RETRY_MS=5000;
   const topics=[
+    {id:'winePromo',show:()=>window._ttShowWinePromo&&window._ttShowWinePromo(),hide:()=>window._ttHideWinePromo&&window._ttHideWinePromo()},
     {id:'foodPromo',show:()=>showFoodPromo(),hide:()=>hideFoodPromo()},
     {id:'shopPromo',show:()=>showShopPromo(),hide:()=>hideShopPromo()},
     // Pharmacy/restroom remains available from the map controls; no unsolicited popup.
-    {id:'winePromo',show:()=>window._ttShowWinePromo&&window._ttShowWinePromo(),hide:()=>window._ttHideWinePromo&&window._ttHideWinePromo()},
+
     {id:'fbCard',show:()=>window._ttTryShowFeedback&&window._ttTryShowFeedback(),hide:()=>hideTopBanner('fbCard')}
   ];
   let index=0, active=null, timer=null, nextAt=0, started=false;
@@ -9018,6 +9019,7 @@ if ('serviceWorker' in navigator) {
       const el=document.getElementById(item.id);
       if(ok&&el&&!el.hidden){
         active=item;
+        if(item.id==='winePromo'){timer=setTimeout(function watch(){if(active===item&&!el.hidden){timer=setTimeout(watch,1000);return;}step();},1000);return;}
         timer=setTimeout(()=>{
           if(active===item)closeActive();
           step();
@@ -9033,7 +9035,7 @@ if ('serviceWorker' in navigator) {
     timer=setTimeout(step,FIRST_DELAY_MS);
   }
   // Wait until the visitor enters the map, then begin the 60-second countdown.
-  timer=setTimeout(waitForMapStart,RETRY_MS);
+  waitForMapStart();
   window._ttPanelRotation={
     stop:()=>{clearTimeout(timer);closeActive();},
     state:()=>({active:active&&active.id,nextIndex:index,started})
