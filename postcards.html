@@ -21,7 +21,7 @@ dialog .close{margin:0 0 10px auto;display:block}footer{margin-top:32px;font-siz
 </style></head>
 <body><header><strong>X-MAP+Card · Christmas 2026</strong><a href="./index.html">← Christmas markets</a></header>
 <main><h1>Original Postcards · Mittelrhein</h1><p class="note">Author-made postcards by Anatoly Basin. Choose a postcard to ask about availability and ordering by WhatsApp or email. Please confirm the price, delivery and payment directly with the author before ordering.</p>
-<div id="status" role="status">Loading postcard catalog…</div><div class="grid" id="gallery" aria-live="polite"></div></main>
+<section aria-label="Test checkout" class="note"><h2>Sandbox checkout</h2><p>TEST ONLY — no real payment or order. The single-card test does not record your chosen design.</p><a class="order" href="https://buy.stripe.com/test_5kQ4gr63Ba8t9ModAV3cc04" target="_blank" rel="noopener noreferrer">Test single postcard · €3</a></section><div id="status" role="status">Loading postcard catalog…</div><div class="grid" id="gallery" aria-live="polite"></div></main>
 <dialog id="zoom"><button class="close secondary" type="button" id="close" aria-label="Close preview">Close ×</button><img id="large" alt=""></dialog>
 <footer>© Anatoly Basin · Koblenz · <a href="mailto:allyearoundtour@gmail.com">Contact</a></footer>
 <script>
@@ -43,6 +43,8 @@ for(const item of [...sets,...items]){
  const title=el('h2',null,item.title),price=el('p',{class:'price'},fmt.format(item.price)),actions=el('div',{class:'actions'});
  const preview=el('button',{type:'button',class:'secondary'},'Enlarge');preview.addEventListener('click',()=>show(item.image,item.alt||item.title));if(item.image)actions.append(preview); if(Array.isArray(item.members)){body.append(el('p',null,item.members.map(id=>items.find(x=>x.id===id)?.title||id).join(' · ')));}
  const msg='Hello, I would like to order '+item.title+' ('+item.id+'), listed at '+fmt.format(item.price)+'. Please confirm availability, delivery and payment.';
+ const testLinks={'rhine-castles':'https://buy.stripe.com/test_4gMfZ98bJ4O94s4fJ33cc05','koblenz':'https://buy.stripe.com/test_fZuaEP0Jh80l5w82Wh3cc06'};
+ if(Object.hasOwn(testLinks,item.id)){actions.append(el('a',{class:'order',href:testLinks[item.id],target:'_blank',rel:'noopener noreferrer'},'Test payment · Sandbox'))}
  if(wa){actions.append(el('a',{class:'order',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener noreferrer'},'WhatsApp order'))}
  if(email){actions.append(el('a',{class:'order secondary',href:'mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg)},'Email order'))}
  body.append(title,price,actions);card.append(body);gallery.append(card);
