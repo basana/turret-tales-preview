@@ -20,13 +20,15 @@ dialog::backdrop{background:rgba(0,0,0,.8)}dialog img{max-width:100%;max-height:
 dialog .close{margin:0 0 10px auto;display:block}footer{margin-top:32px;font-size:13px;border-top:1px solid var(--gold)}
 </style></head>
 <body><header><strong>X-MAP+Card · Christmas 2026</strong><a href="./index.html">← Christmas markets</a></header>
-<main><h1>Original Postcards · Mittelrhein</h1><p class="note">Author-made postcards by Anatoly Basin. Choose a postcard to ask about availability and ordering by WhatsApp or email. Please confirm the price, delivery and payment directly with the author before ordering.</p>
-<section aria-label="Test checkout" class="note"><h2>Sandbox checkout</h2><p>TEST ONLY — no real payment or order. The single-card test does not record your chosen design.</p><a class="order" href="https://buy.stripe.com/test_5kQ4gr63Ba8t9ModAV3cc04" target="_blank" rel="noopener noreferrer">Test single postcard · €3</a></section><div id="status" role="status">Loading postcard catalog…</div><div class="grid" id="gallery" aria-live="polite"></div></main>
+<main><h1>Original Postcards · Mittelrhein</h1><p class="note">Original artistic postcards by Anatoly Basin. To purchase postcards, please contact the artist directly via WhatsApp or email. Online payment will be available soon. Please confirm availability, delivery and payment directly with the artist.</p>
+<section id="test-checkout" hidden aria-label="Test checkout" class="note"><h2>Sandbox checkout</h2><p>TEST ONLY — no real payment or order. The single-card test does not record your chosen design.</p><a class="order" href="https://buy.stripe.com/test_5kQ4gr63Ba8t9ModAV3cc04" target="_blank" rel="noopener noreferrer">Test single postcard · €3</a></section><div id="status" role="status">Loading postcard catalog…</div><div class="grid" id="gallery" aria-live="polite"></div></main>
 <dialog id="zoom"><button class="close secondary" type="button" id="close" aria-label="Close preview">Close ×</button><img id="large" alt=""></dialog>
 <footer>© Anatoly Basin · Koblenz · <a href="mailto:allyearoundtour@gmail.com">Contact</a></footer>
 <script>
 'use strict';
 const status=document.getElementById('status'),gallery=document.getElementById('gallery'),zoom=document.getElementById('zoom'),large=document.getElementById('large');
+const testMode=new URLSearchParams(location.search).get('test')==='1';
+document.getElementById('test-checkout').hidden=!testMode;
 const fmt=new Intl.NumberFormat('en-DE',{style:'currency',currency:'EUR'});
 function el(tag,props,text){const n=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n}
 function show(image,alt){large.src=image;large.alt=alt;zoom.showModal()}
@@ -42,12 +44,12 @@ for(const item of [...sets,...items]){
  const card=el('article'),body=el('div',{class:'body'}); if(item.image){const img=el('img',{src:item.image,alt:item.alt||item.title,loading:'lazy',decoding:'async'});img.addEventListener('click',()=>show(item.image,item.alt||item.title));card.append(img);}
  const title=el('h2',null,item.title),price=el('p',{class:'price'},fmt.format(item.price)),actions=el('div',{class:'actions'});
  const preview=el('button',{type:'button',class:'secondary'},'Enlarge');preview.addEventListener('click',()=>show(item.image,item.alt||item.title));if(item.image)actions.append(preview); if(Array.isArray(item.members)){body.append(el('p',null,item.members.map(id=>items.find(x=>x.id===id)?.title||id).join(' · ')));}
- const msg='Hello, I would like to order '+item.title+' ('+item.id+'), listed at '+fmt.format(item.price)+'. Please confirm availability, delivery and payment.';
+ const qty=el('input',{type:'number',min:'1',max:'99',step:'1',value:'1','aria-label':'Quantity for '+item.title});qty.style.width='65px';const quantity=el('label',null,'Quantity: ');quantity.append(qty);body.append(quantity);const msg=()=>{const n=Math.max(1,Math.min(99,Math.floor(Number(qty.value)||1)));return 'Hello, I would like to order '+n+' × '+item.title+' ('+item.id+'), total '+fmt.format(n*item.price)+'. Please confirm availability, delivery and payment.'};
  const testLinks={'rhine-castles':'https://buy.stripe.com/test_4gMfZ98bJ4O94s4fJ33cc05','koblenz':'https://buy.stripe.com/test_fZuaEP0Jh80l5w82Wh3cc06'};
- if(Object.hasOwn(testLinks,item.id)){actions.append(el('a',{class:'order',href:testLinks[item.id],target:'_blank',rel:'noopener noreferrer'},'Test payment · Sandbox'))}
- if(wa){actions.append(el('a',{class:'order',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg),target:'_blank',rel:'noopener noreferrer'},'WhatsApp order'))}
- if(email){actions.append(el('a',{class:'order secondary',href:'mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg)},'Email order'))}
- body.append(title,price,actions);card.append(body);gallery.append(card);
+ if(testMode&&Object.hasOwn(testLinks,item.id)){actions.append(el('a',{class:'order',href:testLinks[item.id],target:'_blank',rel:'noopener noreferrer'},'Test payment · Sandbox (1 set)'))}
+ if(wa){actions.append(el('a',{class:'order',href:'https://wa.me/'+wa+'?text='+encodeURIComponent(msg()),target:'_blank',rel:'noopener noreferrer'},'WhatsApp order'))}
+ if(email){actions.append(el('a',{class:'order secondary',href:'mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg())},'Email order'))}
+ qty.addEventListener('input',()=>{price.textContent=fmt.format(Math.max(1,Math.min(99,Math.floor(Number(qty.value)||1)))*item.price);for(const a of actions.querySelectorAll('a')){if(a.href.startsWith('https://wa.me/'))a.href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg());if(a.href.startsWith('mailto:'))a.href='mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+encodeURIComponent(msg());}});body.prepend(title,price);body.append(actions);card.append(body);gallery.append(card);
 }
 if(!gallery.childElementCount){status.hidden=false;status.textContent='No complete postcard records have been published yet.'}
 }).catch(()=>{status.textContent='Postcards are temporarily unavailable. Contact the author directly by email.';status.append(el('a',{href:'mailto:allyearoundtour@gmail.com'},' Email the author'))});
