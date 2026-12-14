@@ -29,11 +29,32 @@ input[type=number]{font:inherit;padding:8px;min-height:44px;width:5em;border:1px
 #sets ul{padding-left:20px;margin:0 0 16px}
 #gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
 @media(max-width:600px){.grid,#gallery{grid-template-columns:1fr}header{font-size:14px}}
+
+header a{text-align:right}
+main>h1,main>h2,article h2,section h2{color:var(--wine)}
+main>h2:first-of-type{font-size:1.15rem;font-style:italic}
+.note{max-width:76ch;margin:12px 0 22px}
+#sets{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.sheet{width:100%;aspect-ratio:1.44;overflow:hidden;padding:0;border:none;border-radius:0;background:var(--paper);position:relative;cursor:zoom-in}
+.sheet img{position:absolute;width:200%;max-height:none;left:0;top:-42%}
+.sheet.right img{left:-100%}
+.sheet span{position:absolute;top:0;right:0;background:#5a4327;color:white;padding:4px 10px;font:14px system-ui}
+.actions a:not([href]){opacity:.5;cursor:default}
+.actions .order{display:grid;place-items:center;padding:11px 8px;font-size:15px}
+.price{font-variant-numeric:tabular-nums}
+article label{display:flex;align-items:center;justify-content:space-between}
+article ul{font-size:15px}
+select,textarea,button{font:inherit;max-width:100%}
+textarea{width:100%;display:block;margin:10px 0}
+select{min-height:44px}
+section a.order{display:inline-block}
+.signature{text-align:center}
+@media(max-width:600px){main{padding-top:0}main>h1{font-size:27px}section.editorial{padding:14px}header{font-size:13px}article .body{padding:14px}}
 </style></head>
-<body><header><strong>X-MAP+Card · Christmas 2026</strong><a href="./index.html">← Christmas markets</a></header>
-<main><h1>Original Postcards · Middle Rhine Valley</h1><h2>Real places. Real photographs. Artistically reimagined.</h2><p>Every postcard is based on my own photographs of real places, artistically stylised rather than invented by AI.</p><p class="note">Original artistic postcards by Anatoly Basin. To purchase postcards, please contact the artist directly via WhatsApp or email. Online payment will be available soon. Please confirm availability, delivery and payment directly with the artist.</p>
+<body><header><strong>X-MAP+Card · Christmas 2026</strong><a href="https://turrettales.de/">← Navigator</a></header>
+<main><h1>Original Postcards · Middle Rhine Valley</h1><h2>Real places. Real photographs. Artistically reimagined.</h2><p>I create each design from my own photographs of the Middle Rhine Valley.</p><p class="note">Choose a quantity and send your request to Anatoly Basin by WhatsApp or email. He’ll confirm availability, delivery costs and payment details.</p>
 <div id="status" role="status">Loading postcard catalog…</div><h2>Exclusive Collections</h2><div class="grid" id="sets"></div><section class="editorial"><h2>More than just a postcard</h2><p>Every postcard tells a different story. Discover historical facts and local insights on the reverse, complemented by original vintage-inspired decorative stamps. Decorative stamps are not valid for postage.</p></section><h2>Choose your postcard</h2><div class="grid" id="gallery" aria-live="polite"></div><section class="editorial"><h2>Your postcard. Your language.</h2><p>Personalised postcards with historical descriptions in your preferred language are available on request. Please contact the artist for a quotation.</p><a class="order" href="https://wa.me/491772850207?text=Hello%2C%20I%20am%20interested%20in%20personalised%20postcards.">Request personalised postcards</a></section><section class="editorial"><small>COMING IN 2027</small><h2>New Season. New Languages.</h2><p>New language editions are planned for the 2027 travel season. Help us choose the languages for our next collection!</p><form id="language-form"><label for="language">Your preferred language</label><p><select id="language" required><option value="">Choose a language</option><option>French</option><option>German</option><option>Italian</option><option>Spanish</option><option>Dutch</option><option>Portuguese</option><option>Polish</option><option>Japanese</option><option>Chinese</option><option>Other</option></select></p><label for="feedback">Other language or suggestions (optional)</label><textarea id="feedback" rows="3"></textarea><button type="submit">Send your suggestion by email</button></form></section><section class="editorial"><h2>Contact &amp; payment</h2><p>Order directly from the artist. Online payment will be available soon.</p><div class="payment"><button disabled>PayPal · Coming Soon</button><button disabled>Stripe · Coming Soon</button></div><p><a href="https://wa.me/491772850207">WhatsApp</a> · <a href="mailto:allyearoundtour@gmail.com">Email</a></p></section></main>
-<dialog id="zoom"><button class="close secondary" type="button" id="close" aria-label="Close preview">Close ×</button><img id="large" alt=""></dialog>
+<dialog id="zoom" aria-label="Artwork preview"><button class="close secondary" type="button" id="close" aria-label="Close preview">Close ×</button><img id="large" alt=""></dialog>
 <footer class="signature"><strong>Anatoly Basin</strong><p>Original Photography &amp; Artistic Design<br>Designed in Koblenz · Printed in Germany<br>© 2026 Anatoly Basin</p></footer>
 <script>
 'use strict';
@@ -60,9 +81,18 @@ for(const item of [...sets,...items]){
    img.onclick=preview.onclick=open;
    img.onerror=()=>{img.remove();preview.remove()};
    card.append(img);
-   actions.append(preview);
+   body.append(preview);
  }
  const isSet=Array.isArray(item.members);
+ if(isSet && !item.image && data.previewSheet){
+   const right=item.id==='koblenz';
+   const view=el('button',{class:right?'sheet right':'sheet',type:'button','aria-label':'View collection poster for '+item.title});
+   const photo=el('img',{src:data.previewSheet,alt:''});
+   view.append(photo,el('span',null,'Preview · View poster'));
+   photo.onerror=()=>view.remove();
+   view.onclick=()=>show(data.previewSheet,'The Middle Rhine Collection — promotional poster');
+   card.append(view);
+ }
  body.append(el('h2',null,item.title));
  if(isSet){
    const list=el('ul');
@@ -86,7 +116,7 @@ for(const item of [...sets,...items]){
    }
    const n=qty.valueAsNumber, total=fmt.format(n*item.price);
    price.textContent=n+' × '+fmt.format(item.price)+' = '+total;
-   const message=encodeURIComponent('Hello, I would like to order '+n+' × '+item.title+' ('+item.id+'), total '+total+'. Please confirm availability, delivery and payment.');
+   const message=encodeURIComponent('Hello, I would like to order '+n+' × '+item.title+' ('+item.id+'), subtotal '+total+' before delivery. Please confirm availability, delivery and payment.');
    whatsapp.href='https://wa.me/'+wa+'?text='+message;
    mail.href='mailto:'+email+'?subject='+encodeURIComponent('Postcard order: '+item.title)+'&body='+message;
  }
