@@ -15,6 +15,7 @@ a:not([href]){opacity:.55}
 <h1>Real places. Real photographs.</h1>
 <h2>Artistically reimagined.</h2>
 <p>Original artistic postcards based on my own photographs of real places, artistically stylised rather than invented by AI.</p>
+<p>Choose a quantity and send your request to Anatoly Basin by WhatsApp or email. Prices exclude delivery. The artist will confirm availability, delivery costs and payment.</p>
 <section>
 <h2>Exclusive Collections</h2>
 <div class="grid">
@@ -196,5 +197,5 @@ a:not([href]){opacity:.55}
  e.removeAttribute('href');
  return;
 }
-const n=q.valueAsNumber,t=(n*+w.dataset.price).toFixed(2),m=encodeURIComponent('Hello, I would like to order '+n+' × '+w.dataset.title+' (€'+t+'). Please confirm availability and payment.');a.querySelector('.total').textContent='Total: €'+t;w.href='https://wa.me/491772850207?text='+m;e.href='mailto:allyearoundtour@gmail.com?subject=Postcard%20order&body='+m}q.addEventListener('input',update);update()}for(const i of document.querySelectorAll('[data-large]')){function show(){document.getElementById('big').src=i.dataset.large;document.getElementById('zoom').showModal()}i.onclick=show;i.onkeydown=e=>{if(e.key==='Enter')show()}}document.getElementById('feedback').onsubmit=e=>{e.preventDefault();location.href='mailto:allyearoundtour@gmail.com?subject=Postcard%20languages%202027&body='+encodeURIComponent(document.getElementById('lang').value+'\n'+document.getElementById('notes').value)};</script>
+const n=q.valueAsNumber,t=(n*+w.dataset.price).toFixed(2),m=encodeURIComponent('Hello, I would like to order '+n+' × '+w.dataset.title+' (€'+t+'). Please confirm availability, delivery costs and payment.');a.querySelector('.total').textContent='Subtotal: €'+t;w.href='https://wa.me/491772850207?text='+m;e.href='mailto:allyearoundtour@gmail.com?subject=Postcard%20order&body='+m}q.addEventListener('input',update);update()}for(const i of document.querySelectorAll('[data-large]')){function show(){document.getElementById('big').src=i.dataset.large;document.getElementById('zoom').showModal()}i.onclick=show;i.onkeydown=e=>{if(e.key==='Enter')show()}}document.getElementById('feedback').onsubmit=e=>{e.preventDefault();location.href='mailto:allyearoundtour@gmail.com?subject=Postcard%20languages%202027&body='+encodeURIComponent(document.getElementById('lang').value+'\n'+document.getElementById('notes').value)};</script>
 </html>
